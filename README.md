@@ -82,16 +82,24 @@ La fréquence des 18-25 ans (0,175) dépasse nettement celle des autres tranches
 
 Prime modélisée = fréquence (GLM Poisson) × (coût (GLM Gamma) + charge de mutualisation). Les valeurs ci-dessous sont des montants **par année d'exposition, sur le test**, sous l'hypothèse « manquants au hasard ». Le 228 du haut de page porte, lui, sur le portefeuille entier.
 
-- **Niveau moyen surestimé de 14 % :** 234,82 prédits contre 205,20 observés. Le niveau observé sur le train (234,00) est proche du prédit : l'écart avec le test pourrait venir en partie de l'échantillon. C'est une piste, pas une démonstration.
-- **18-25 ans probablement sous-estimés :** 434,74 prédits contre 474,91 observés, avec seulement 29 sinistres de cette tranche au-dessus du seuil (dans le train).
+`Area` découpe `Density` en 6 classes : sur le train, sa corrélation avec log(Density) est de 0,971 (classes codées dans l'ordre), et le VIF de log(Density) passe de 19,95 avec `Area` à 1,43 sans elle. `Area` est donc retirée des GLM de fréquence et de coût ; le logit des montants manquants la conserve.
+
+- **Niveau moyen surestimé de 14 % :** 234,80 prédits contre 205,20 observés. Le niveau observé sur le train (234,00) est proche du prédit : l'écart avec le test pourrait venir en partie de l'échantillon. C'est une piste, pas une démonstration.
+- **18-25 ans probablement sous-estimés :** 434,67 prédits contre 474,91 observés, avec seulement 29 sinistres de cette tranche au-dessus du seuil (dans le train).
 - **Modèle de coût fragile :** 40,6 % des montants du train prennent l'une de 4 valeurs ; les intervalles du Gamma sont seulement indicatifs.
 
-<img src="reports/lorenz.png" width="600" alt="Courbes de Lorenz sur le test : part cumulée des montants selon la part cumulée de l'exposition, contrats rangés par prime modélisée croissante. Les trois courbes passent sous la diagonale ; Gini de 0,259 sur les montants observés.">
+<img src="reports/lorenz.png" width="600" alt="Courbes de Lorenz sur le test : part cumulée des montants selon la part cumulée de l'exposition, contrats rangés par prime modélisée croissante. Les trois courbes restent sous la diagonale, à moins de 0,001 près ; Gini de 0,260 sur les montants observés.">
 
-*Lecture : la diagonale correspond à une prime unique ; plus la courbe s'en écarte (ici par en dessous), mieux le modèle classe les risques.*<br>
-*Gini sur les montants observés (manquants à 0), sur le test : 0,259, IC 95 % de 0,177 à 0,332.*
+*Lecture : la diagonale correspond à une prime unique ; plus la courbe s'en écarte vers le bas, mieux le modèle classe les risques (les trois courbes restent sous la diagonale, à moins de 0,001 près).*<br>
+*Gini sur les montants observés (manquants à 0), sur le test : 0,260, IC 95 % de 0,177 à 0,334.*
 
 Rapports : [fréquence](reports/freq_glm.md), [coût et mutualisation](reports/sev_glm.md), [prime pure](reports/pure_premium.md).
+
+## Limites
+
+- L'écart de 14 % entre la prime prédite et la prime observée sur le test n'est pas expliqué.
+- Il n'existe qu'un seul découpage train/test.
+- La calibration par décile n'a pas été testée statistiquement.
 
 ## Reproduire
 

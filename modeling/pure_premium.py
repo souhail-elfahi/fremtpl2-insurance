@@ -16,12 +16,13 @@ import pandas as pd
 from matplotlib.ticker import FuncFormatter
 
 from data import GRAINE, PROFIL, ROOT, construire
-from freq_glm import ajuster_poisson, deciles_exposition, fr, matrice, tableau
+from freq_glm import EXCLUES, ajuster_poisson, deciles_exposition, fr, matrice, tableau
 from sev_glm import ajuster_gamma, predire_cout
 
 SEUILS = [("p95", 0.95), ("p99", 0.99), ("p99,5", 0.995)]
 PRINCIPAL = "p99"
 TIRAGES = 1000
+BORNE_DEPASSEMENT = 0.001  # borne citée dans le README pour les courbes de Lorenz
 RAPPORT = ROOT / "reports" / "pure_premium.md"
 GRAPHIQUE = ROOT / "reports" / "lorenz.png"
 
@@ -60,7 +61,7 @@ def main():
     jeu = construire()
     train, test = jeu.train, jeu.test
     e_train, e_test = train["exposure_capped"].to_numpy(), test["exposure_capped"].to_numpy()
-    m_train, m_test = matrice(jeu.x_train, jeu), matrice(jeu.x_test, jeu)
+    m_train, m_test = matrice(jeu.x_train, jeu, sans=EXCLUES), matrice(jeu.x_test, jeu, sans=EXCLUES)
 
     # deux fréquences : tous les sinistres déclarés (au hasard) ou seulement les sinistres chiffrés (à 0)
     declares = ajuster_poisson(m_train, train["ClaimNb"].to_numpy(float), e_train)
@@ -114,8 +115,11 @@ def main():
     for (nom, p), couleur in zip(pertes.items(), ["#1F4E9C", "#B3261E", "#C29200"]):
         g = gini(ordre, e_test, p, un)
         bas, haut = intervalle(tirages_gini[nom])
-        lignes_gini.append([nom, fr(g, 3), f"{fr(bas, 3)} à {fr(haut, 3)}"])
         x, y = courbe_lorenz(ordre, e_test, p, un)
+        depassement = float((y - x).max())  # positif si la courbe passe au-dessus de la diagonale
+        if not depassement < BORNE_DEPASSEMENT:
+            raise AssertionError(f"{nom} : la courbe dépasse la diagonale de {depassement:.5f}, au-delà de la borne écrite.")
+        lignes_gini.append([nom, fr(g, 3), f"{fr(bas, 3)} à {fr(haut, 3)}", fr(depassement, 5)])
         ax.plot(x, y, color=couleur, linewidth=1.4, label=f"{nom} : Gini {fr(g, 3)}")
     virgule = FuncFormatter(lambda v, _: fr(v, 1))
     ax.xaxis.set_major_formatter(virgule)
@@ -219,7 +223,9 @@ Moyenne des primes modélisées, pondérée par l'exposition, face à la prime o
 
 ![Lorenz](lorenz.png)
 
-{tableau(["Montants évalués", "Gini", "IC 95 % (bootstrap par profil)"], lignes_gini)}
+{tableau(["Montants évalués", "Gini", "IC 95 % (bootstrap par profil)", "Dépassement maximal de la diagonale"], lignes_gini)}
+
+Dépassement maximal : plus grand écart de la courbe au-dessus de la diagonale, en part cumulée des montants.
 
 ## Calibration par décile de prime prédite (base : test)
 
