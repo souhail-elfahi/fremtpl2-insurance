@@ -26,6 +26,8 @@ Sinistres observés sur le test : 7 093.
 
 18-25 ans contre 36-50 ans : GLM 0,970 (IC Poisson 0,921 à 1,021), univarié 1,761 (1,74 par rapport au portefeuille) ; GLM sans BonusMalus : 1,805.
 
+À variables égales, je ne détecte pas de surrisque des 18-25 ans (IC 0,92 à 1,02) ; le modèle ne sépare pas l'effet de l'âge de celui que porte déjà le BonusMalus. Cet intervalle est celui de Poisson ; avec l'intervalle quasi-Poisson, retenu pour ce modèle : 0,90 à 1,05.
+
 ## Calibration par décile (GLM Poisson, test)
 
 ![Calibration](freq_calibration.png)
