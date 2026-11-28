@@ -17,9 +17,8 @@ from scipy import stats
 from sklearn.metrics import mean_gamma_deviance
 
 from data import CATEGORIELLES, DB_PATH, ROOT, Jeu, construire
-from freq_glm import fr, matrice, ordonner, relativite, tableau, texte_rel
+from freq_glm import EXCLUES, fr, matrice, ordonner, relativite, tableau, texte_rel
 
-EXCLUES = ("Area",)  # corrélée à 0,97 avec log(Density)
 RAPPORT = ROOT / "reports" / "sev_glm.md"
 GRAPHIQUE = ROOT / "reports" / "sev_residuals.png"
 
@@ -154,7 +153,7 @@ def main():
     rapport = f"""# GLM de sévérité
 
 Fichier produit par `modeling/sev_glm.py`. Gamma, lien log, une observation par sinistre chiffré.
-Mêmes variables que la fréquence, sauf `Area`. Montants dans l'unité monétaire de la source.
+Mêmes variables que la fréquence. Montants dans l'unité monétaire de la source.
 
 Les sinistres sans montant n'entrent pas dans le modèle : il suppose qu'à variables égales
 ils coûtent comme les sinistres chiffrés, ce qui n'est pas démontré.

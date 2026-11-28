@@ -1,7 +1,7 @@
 # GLM de sévérité
 
 Fichier produit par `modeling/sev_glm.py`. Gamma, lien log, une observation par sinistre chiffré.
-Mêmes variables que la fréquence, sauf `Area`. Montants dans l'unité monétaire de la source.
+Mêmes variables que la fréquence. Montants dans l'unité monétaire de la source.
 
 Les sinistres sans montant n'entrent pas dans le modèle : il suppose qu'à variables égales
 ils coûtent comme les sinistres chiffrés, ce qui n'est pas démontré.
