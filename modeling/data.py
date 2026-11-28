@@ -44,6 +44,7 @@ class Jeu:
     seuil: float           # p99 des montants du train
     baseline: dict
     profils: dict
+    sinistres: pd.DataFrame  # une ligne par montant (IDpol, ClaimAmount), orphelins compris
 
 
 def charger() -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -151,7 +152,7 @@ def construire() -> Jeu:
         "train": len(np.unique(groupes[i_train])),
         "test": len(np.unique(groupes[i_test])),
     }
-    return Jeu(train, test, x_train, x_test, niveaux, references, regroupees, seuil, baseline, profils)
+    return Jeu(train, test, x_train, x_test, niveaux, references, regroupees, seuil, baseline, profils, sinistres)
 
 
 def verifier_tranches() -> int:
