@@ -28,7 +28,7 @@ La **prime pure** est le coût attendu des sinistres par année d'exposition : f
 
 Que valent les 9 658 sinistres sans montant ? Les données ne le disent pas.
 
-Constat : la part de sinistres chiffrés va de 22,7 % (véhicules neufs) à 93,6 % (BonusMalus > 100) selon le segment ; le manque n'est pas indépendant du segment, ce que le logit V1 testera. En le supposant au hasard à l'intérieur de chaque segment (une variable à la fois), la prime pure reste entre 224,7 et 230,3 ; cela ne dit rien du coût des sinistres manquants.
+Constat : la part de sinistres chiffrés va de 22,7 % (véhicules neufs) à 93,6 % (BonusMalus > 100) selon le segment ; le manque n'est pas indépendant du segment. Un [logit](reports/missing_logit.md) sur les contrats sinistrés du train rejette un manque complètement au hasard (MCAR), avec une AUC de 0,833 sur le test ; MAR et MNAR restent indiscernables. En le supposant au hasard à l'intérieur de chaque segment (une variable à la fois), la prime pure reste entre 224,7 et 230,3 ; cela ne dit rien du coût des sinistres manquants.
 
 <details>
 <summary><strong>Hypothèse A : les montants manquants valent 0 → 167</strong></summary>
@@ -37,7 +37,7 @@ Constat : la part de sinistres chiffrés va de 22,7 % (véhicules neufs) à 93,6
 - Calcul : montants observés ÷ années d'exposition de tout le portefeuille.
 - Sur ce périmètre, c'est un plancher : un montant ne peut pas être négatif.
 
-**Le test logit (V1, pas encore réalisé)** pourra montrer si l'absence de montant dépend de caractéristiques observées. Il ne pourra pas établir que les sinistres manquants coûtent 0, puisque leur montant n'est pas observé.
+**Test logit :** MCAR est rejeté (AUC 0,833 sur le test). Cela n'établit pas que les sinistres manquants coûtent 0 : MAR et MNAR restent indiscernables.
 
 </details>
 
@@ -48,7 +48,7 @@ Constat : la part de sinistres chiffrés va de 22,7 % (véhicules neufs) à 93,6
 - Calcul : fréquence × coût moyen observé.
 - Ce n'est pas un plafond : des sinistres manquants plus coûteux donneraient davantage.
 
-**Le test logit (V1, pas encore réalisé)** pourra fragiliser cette hypothèse si l'absence de montant dépend de caractéristiques observées. Il ne pourra pas la prouver : il ne dit rien du lien entre l'absence et le montant inconnu.
+**Test logit :** MCAR est rejeté (AUC 0,833 sur le test), le manque ne peut donc pas être tenu pour complètement au hasard. Cela n'établit pas ce que coûtent les sinistres manquants : MAR et MNAR restent indiscernables.
 
 </details>
 
@@ -70,13 +70,28 @@ flowchart TD
 
 <img src="assets/capping.svg" alt="Moyenne observée 2 265,51 ; moyenne écrêtée 1 572,58 ; médiane 1 172. L'écrêtement au p99 touche 263 sinistres et retire 30,6 % du montant." width="100%">
 
-Le seuil (16 793,70) est **provisoire** et l'excédent **n'est pas encore mutualisé**. La fourchette de prime pure utilise donc les montants bruts.
+Dans les indicateurs dbt, le seuil (16 793,70) est **provisoire** et l'excédent n'est pas redistribué : la fourchette de prime pure utilise les montants bruts. La modélisation calcule son propre seuil sur le train (16 257,92) et ajoute 748,90 au coût de chaque sinistre, ce qui [mutualise l'excédent](reports/sev_glm.md) au prorata des sinistres.
 
 ## L'âge du conducteur
 
 ![Fréquence des sinistres par tranche d'âge du conducteur, avec la moyenne du portefeuille en pointillé et l'exposition sous chaque barre](reports/frequency_by_driver_age.png)
 
 La fréquence des 18-25 ans (0,175) dépasse nettement celle des autres tranches (de 0,095 à 0,099) : ce constat descriptif n'isole pas l'effet de l'âge.
+
+## Le modèle de prime
+
+Prime modélisée = fréquence (GLM Poisson) × (coût (GLM Gamma) + charge de mutualisation). Les valeurs ci-dessous sont des montants **par année d'exposition, sur le test**, sous l'hypothèse « manquants au hasard ». Le 228 du haut de page porte, lui, sur le portefeuille entier.
+
+- **Niveau moyen surestimé de 14 % :** 234,82 prédits contre 205,20 observés. Le niveau observé sur le train (234,00) est proche du prédit : l'écart avec le test pourrait venir en partie de l'échantillon. C'est une piste, pas une démonstration.
+- **18-25 ans probablement sous-estimés :** 434,74 prédits contre 474,91 observés, avec seulement 29 sinistres de cette tranche au-dessus du seuil (dans le train).
+- **Modèle de coût fragile :** 40,6 % des montants du train prennent l'une de 4 valeurs ; les intervalles du Gamma sont seulement indicatifs.
+
+<img src="reports/lorenz.png" width="600" alt="Courbes de Lorenz sur le test : part cumulée des montants selon la part cumulée de l'exposition, contrats rangés par prime modélisée croissante. Les trois courbes passent sous la diagonale ; Gini de 0,259 sur les montants observés.">
+
+*Lecture : la diagonale correspond à une prime unique ; plus la courbe s'en écarte (ici par en dessous), mieux le modèle classe les risques.*<br>
+*Gini sur les montants observés (manquants à 0), sur le test : 0,259, IC 95 % de 0,177 à 0,332.*
+
+Rapports : [fréquence](reports/freq_glm.md), [coût et mutualisation](reports/sev_glm.md), [prime pure](reports/pure_premium.md).
 
 ## Reproduire
 
@@ -91,9 +106,13 @@ python -m venv .venv
 .venv\Scripts\dbt.exe test
 .venv\Scripts\dbt.exe show --select indicateurs --limit 50 --output json
 .venv\Scripts\python.exe reports\plot_frequency.py
+.venv\Scripts\python.exe modeling\freq_glm.py
+.venv\Scripts\python.exe modeling\sev_glm.py
+.venv\Scripts\python.exe modeling\pure_premium.py
+.venv\Scripts\python.exe modeling\missing_logit.py
 ```
 
-Les chiffres de cette page viennent de [`checks.py`](checks.py), des tests dbt et de [`analyses/indicateurs.sql`](analyses/indicateurs.sql).
+Les chiffres de cette page viennent de [`checks.py`](checks.py), des tests dbt, de [`analyses/indicateurs.sql`](analyses/indicateurs.sql) et, pour la modélisation, des rapports du dossier [`reports/`](reports).
 
 ## Feuille de route
 
@@ -101,9 +120,10 @@ Les chiffres de cette page viennent de [`checks.py`](checks.py), des tests dbt e
 - [x] Audit qualité
 - [x] Transformations dbt
 - [x] 14 tests de qualité des données
-- [ ] Test de l'hypothèse de manque (logit)
-- [ ] Mutualisation de l'excédent d'écrêtement
-- [ ] GLM Poisson + Gamma
+- [x] Test de l'hypothèse de manque (logit)
+- [x] Mutualisation de l'excédent d'écrêtement
+- [x] GLM Poisson (fréquence)
+- [ ] GLM Gamma (coût) : ajusté, intervalles seulement indicatifs à cause des montants forfaitaires
 - [ ] Power BI
 - [ ] Note tarifaire d'une page
 
@@ -144,8 +164,8 @@ Les chiffres de cette page viennent de [`checks.py`](checks.py), des tests dbt e
 
 - **Constat :** quelques gros sinistres pèsent lourd dans la moyenne.
 - **Décision :** écrêtement sinistre par sinistre au p99 (16 793,70), calculé sur les 26 639 lignes de sinistres, orphelines comprises.
-- **Impact :** seuil recalculé à chaque `dbt run`, à justifier ; excédent non mutualisé.
-- **Fichier :** [mart](models/marts/mart_policy_claims.sql)
+- **Impact :** dans les indicateurs dbt, seuil recalculé à chaque `dbt run`, à justifier, et excédent non redistribué. La modélisation mutualise l'excédent du train.
+- **Fichiers :** [mart](models/marts/mart_policy_claims.sql) et [modèle de coût](modeling/sev_glm.py)
 
 </details>
 
