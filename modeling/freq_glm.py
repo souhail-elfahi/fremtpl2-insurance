@@ -239,12 +239,14 @@ def main():
     avec_area = ajuster_poisson(m_area_train, y_train, e_train)
     mu_avec = np.exp(m_area_test.to_numpy() @ avec_area.params.to_numpy() + off_test)
     ecart_avec, ecart_sans = ecart_calibration(mu_avec, e_test, y_test), ecart_calibration(mu, e_test, y_test)
-    # la phrase n'est écrite que si la dégradation existe
+    # la phrase n'est écrite que si l'écart est plus grand sans Area ; evaluate.py vérifie l'intervalle de la différence
     if not ecart_sans > ecart_avec:
-        raise AssertionError("La calibration par décile ne se dégrade pas : la phrase écrite serait fausse.")
+        raise AssertionError("L'écart de calibration n'est pas plus grand sans Area : la phrase écrite serait fausse.")
     phrase_calibration = (
-        "La calibration par décile du test se dégrade légèrement après le retrait d'`Area` (écart moyen à 1 du rapport "
-        f"observé / prédit : de {fr(ecart_avec, 3)} à {fr(ecart_sans, 3)}), sans test pour savoir si c'est plus que du hasard.")
+        "Sans `Area`, l'écart de calibration par décile du test est plus grand (écart moyen à 1 du rapport "
+        f"observé / prédit : de {fr(ecart_avec, 3)} à {fr(ecart_sans, 3)}), mais l'intervalle bootstrap à 95 % de la "
+        "différence contient 0 : le test ne permet pas de dire que le retrait d'`Area` dégrade la calibration "
+        "([évaluation](evaluate.md)).")
 
     entetes_rel = ["Variable", "Modalité", "Exposition train", "Sinistres train", "Relativité", "IC 95 % Poisson", "IC 95 % quasi-Poisson"]
     if nb is not None:
