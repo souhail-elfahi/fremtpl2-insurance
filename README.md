@@ -91,15 +91,15 @@ Prime modélisée = fréquence (GLM Poisson) × (coût (GLM Gamma) + charge de m
 <img src="reports/lorenz.png" width="600" alt="Courbes de Lorenz sur le test : part cumulée des montants selon la part cumulée de l'exposition, contrats rangés par prime modélisée croissante. Les trois courbes restent sous la diagonale, à moins de 0,001 près ; Gini de 0,260 sur les montants observés.">
 
 *Lecture : la diagonale correspond à une prime unique ; plus la courbe s'en écarte vers le bas, mieux le modèle classe les risques (les trois courbes restent sous la diagonale, à moins de 0,001 près).*<br>
-*Gini sur les montants observés (manquants à 0), sur le test : 0,260, IC 95 % de 0,177 à 0,334.*
+*Gini sur les montants observés (manquants à 0), sur le test du découpage de référence : 0,260, IC 95 % de 0,177 à 0,334 ; médiane sur 20 autres découpages : 0,296.*
 
-Rapports : [fréquence](reports/freq_glm.md), [coût et mutualisation](reports/sev_glm.md), [prime pure](reports/pure_premium.md).
+Rapports : [fréquence](reports/freq_glm.md), [coût et mutualisation](reports/sev_glm.md), [prime pure](reports/pure_premium.md), [évaluation](reports/evaluate.md).
 
 ## Limites
 
-- L'écart de 14 % entre la prime prédite et la prime observée sur le test n'est pas expliqué.
-- Il n'existe qu'un seul découpage train/test.
-- La calibration par décile n'a pas été testée statistiquement.
+- **Niveau :** sur 20 autres découpages, le rapport prédit / observé (au hasard) va de 0,723 à 1,347, médiane 1,048 ; celui de référence (1,144) est égalé ou dépassé 5 fois. Un léger biais positif n'est pas exclu (surestimation dans 14 découpages sur 20). Sur le découpage de référence, à modèle fixé, la prime prédite au hasard (234,80) sort de l'intervalle à 95 % de la prime observée (180,83 à 233,14), mais pas celle à 0 : les tests ne tranchent pas.
+- **Classement :** le Gini sur les montants observés dépend fortement du découpage : de 0,180 à 0,430 sur 20 découpages, médiane 0,296.
+- **Calibration :** l'écart de fréquence par décile (0,045) ne se distingue pas du hasard au seuil de 5,0 % (11,7 % des tirages de référence l'atteignent), ce qui ne prouve pas une bonne calibration.
 
 ## Reproduire
 
