@@ -79,9 +79,9 @@ def preparer_variables(contrats: pd.DataFrame) -> pd.DataFrame:
     return x
 
 
-def decouper(contrats: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def decouper(contrats: pd.DataFrame, graine: int = GRAINE) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     groupes = contrats.groupby(PROFIL, sort=True).ngroup().to_numpy()
-    separateur = GroupShuffleSplit(n_splits=1, test_size=PART_TEST, random_state=GRAINE)
+    separateur = GroupShuffleSplit(n_splits=1, test_size=PART_TEST, random_state=graine)
     i_train, i_test = next(separateur.split(contrats, groups=groupes))
     if np.intersect1d(groupes[i_train], groupes[i_test]).size:
         raise AssertionError("Un profil se retrouve des deux côtés.")
@@ -108,9 +108,9 @@ def regrouper_rares(x_train, x_test, exposition_train):
     return niveaux, references, regroupees
 
 
-def construire() -> Jeu:
+def construire(graine: int = GRAINE) -> Jeu:
     contrats, sinistres = charger()
-    i_train, i_test, groupes = decouper(contrats)
+    i_train, i_test, groupes = decouper(contrats, graine)
     x = preparer_variables(contrats)
 
     train, test = contrats.iloc[i_train].copy(), contrats.iloc[i_test].copy()
