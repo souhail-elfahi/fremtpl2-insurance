@@ -45,7 +45,7 @@ Sinistres observés sur le test : 7 093.
 | 9 | 15 609 | 7 161 | 938 | 967 | 0,1310 | 0,1350 | 0,970 |
 | 10 | 20 391 | 7 161 | 1 795 | 1 837 | 0,2507 | 0,2565 | 0,977 |
 
-La calibration par décile du test se dégrade légèrement après le retrait d'`Area` (écart moyen à 1 du rapport observé / prédit : de 0,033 à 0,045), sans test pour savoir si c'est plus que du hasard.
+Sans `Area`, l'écart de calibration par décile du test est plus grand (écart moyen à 1 du rapport observé / prédit : de 0,033 à 0,045), mais l'intervalle bootstrap à 95 % de la différence contient 0 : le test ne permet pas de dire que le retrait d'`Area` dégrade la calibration ([évaluation](evaluate.md)).
 
 ## Area et densité
 
