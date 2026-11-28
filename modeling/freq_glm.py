@@ -75,6 +75,14 @@ def tableau(entetes: list, lignes: list, texte: int = 1) -> str:
     return "\n".join("| " + " | ".join(map(str, l)) + " |" for l in [entetes, alignement, *lignes])
 
 
+def ajuster_poisson(m: pd.DataFrame, comptes: np.ndarray, exposition: np.ndarray):
+    """GLM Poisson, lien log, avec le log de l'exposition en offset."""
+    modele = sm.GLM(comptes, m, family=sm.families.Poisson(), offset=np.log(exposition)).fit()
+    if not modele.converged:
+        raise RuntimeError("Le GLM Poisson n'a pas convergé.")
+    return modele
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     jeu = construire()
@@ -85,9 +93,7 @@ def main():
     off_train, off_test = np.log(e_train), np.log(e_test)
 
     # 1. Poisson
-    poisson = sm.GLM(y_train, m_train, family=sm.families.Poisson(), offset=off_train).fit()
-    if not poisson.converged:
-        raise RuntimeError("Le GLM Poisson n'a pas convergé.")
+    poisson = ajuster_poisson(m_train, y_train, e_train)
     phi = poisson.pearson_chi2 / poisson.df_resid
     residus = (y_train - poisson.mu) ** 2 / poisson.mu
     part_top = np.sort(residus)[-100:].sum() / residus.sum()
@@ -185,12 +191,22 @@ def main():
     uni_meme_ref = uni["18-25"][0] / uni[ref_age][0]
     glm_jeunes = texte_rel(relativite(poisson.params, poisson.bse, JEUNES))
     # diagnostic : le même GLM sans BonusMalus
-    sans_bm = sm.GLM(y_train, matrice(jeu.x_train, jeu, sans=("BonusMalus",)), family=sm.families.Poisson(),
-                     offset=off_train).fit()
+    sans_bm = ajuster_poisson(matrice(jeu.x_train, jeu, sans=("BonusMalus",)), y_train, e_train)
     glm_sans_bm = texte_rel(relativite(sans_bm.params, sans_bm.bse, JEUNES))
     ligne_jeunes = (
         f"18-25 ans contre {ref_age} ans : GLM {glm_jeunes[0]} (IC Poisson {glm_jeunes[1]}), univarié {fr(uni_meme_ref, 3)} "
         f"({fr(uni['18-25'][1], 2)} par rapport au portefeuille) ; GLM sans BonusMalus : {glm_sans_bm[0]}.")
+
+    # la conclusion n'est écrite que si les deux intervalles contiennent bien 1
+    _, bas, haut = relativite(poisson.params, poisson.bse, JEUNES)
+    _, q_bas, q_haut = relativite(quasi.params, quasi.bse, JEUNES) if quasi is not None else (None, bas, haut)
+    if not (bas < 1 < haut and q_bas < 1 < q_haut):
+        raise AssertionError("L'effet des 18-25 ans n'est plus compatible avec la conclusion écrite.")
+    conclusion_jeunes = (
+        f"À variables égales, je ne détecte pas de surrisque des 18-25 ans (IC {fr(bas, 2)} à {fr(haut, 2)}) ; "
+        "le modèle ne sépare pas l'effet de l'âge de celui que porte déjà le BonusMalus. "
+        f"Cet intervalle est celui de Poisson ; avec l'intervalle quasi-Poisson, retenu pour ce modèle : "
+        f"{fr(q_bas, 2)} à {fr(q_haut, 2)}.")
 
     entetes_rel = ["Variable", "Modalité", "Exposition train", "Sinistres train", "Relativité", "IC 95 % Poisson", "IC 95 % quasi-Poisson"]
     if nb is not None:
@@ -219,6 +235,8 @@ Sinistres observés sur le test : {fr(y_test.sum())}.
 ## Effet de l'âge
 
 {ligne_jeunes}
+
+{conclusion_jeunes}
 
 ## Calibration par décile (GLM Poisson, test)
 
