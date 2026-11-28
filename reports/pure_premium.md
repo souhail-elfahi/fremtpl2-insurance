@@ -36,18 +36,20 @@ Moyenne des primes modélisées, pondérée par l'exposition, face à la prime o
 
 | Hypothèse | Modélisée | Observée | Écart du modèle |
 | --- | ---: | ---: | ---: |
-| Manquants à 0 | 170,94 | 150,64 | 13,5 % |
-| Manquants au hasard | 234,82 | 205,20 | 14,4 % |
+| Manquants à 0 | 170,90 | 150,64 | 13,5 % |
+| Manquants au hasard | 234,80 | 205,20 | 14,4 % |
 
 ## Courbes de Lorenz et indice de Gini (base : test, indice sans unité)
 
 ![Lorenz](lorenz.png)
 
-| Montants évalués | Gini | IC 95 % (bootstrap par profil) |
-| --- | ---: | ---: |
-| Montants observés (manquants à 0) | 0,259 | 0,177 à 0,332 |
-| Manquants imputés au coût moyen (au hasard) | 0,286 | 0,220 à 0,340 |
-| Montants écrêtés au p99 (manquants à 0) | 0,283 | 0,256 à 0,308 |
+| Montants évalués | Gini | IC 95 % (bootstrap par profil) | Dépassement maximal de la diagonale |
+| --- | ---: | ---: | ---: |
+| Montants observés (manquants à 0) | 0,260 | 0,177 à 0,334 | 0,00070 |
+| Manquants imputés au coût moyen (au hasard) | 0,287 | 0,221 à 0,342 | 0,00002 |
+| Montants écrêtés au p99 (manquants à 0) | 0,283 | 0,256 à 0,308 | 0,00033 |
+
+Dépassement maximal : plus grand écart de la courbe au-dessus de la diagonale, en part cumulée des montants.
 
 ## Calibration par décile de prime prédite (base : test)
 
@@ -56,16 +58,16 @@ contrat sur sa période, non rapporté à une année.
 
 | Décile | Exposition | Prédit, à 0 | Observé, à 0 | Prédit, au hasard | Observé, au hasard | Plus gros montant d'un contrat |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 7 161 | 86,6 | 54,1 | 110,9 | 72,9 | 62 400 |
-| 2 | 7 161 | 103,1 | 103,5 | 134,9 | 133,8 | 186 584 |
-| 3 | 7 161 | 114,1 | 132,0 | 149,9 | 173,8 | 301 635 |
-| 4 | 7 161 | 124,8 | 74,5 | 163,6 | 101,2 | 70 208 |
-| 5 | 7 162 | 133,5 | 111,1 | 177,2 | 161,1 | 152 085 |
-| 6 | 7 161 | 147,7 | 167,9 | 192,9 | 217,3 | 287 423 |
-| 7 | 7 161 | 169,4 | 123,0 | 214,2 | 151,8 | 43 964 |
-| 8 | 7 162 | 213,8 | 159,7 | 251,6 | 177,0 | 26 499 |
-| 9 | 7 161 | 285,3 | 227,8 | 319,3 | 253,9 | 114 760 |
-| 10 | 7 161 | 331,2 | 352,7 | 633,7 | 675,0 | 210 239 |
+| 1 | 7 162 | 87,1 | 54,6 | 111,1 | 73,5 | 62 400 |
+| 2 | 7 161 | 103,1 | 101,2 | 135,1 | 132,1 | 186 584 |
+| 3 | 7 162 | 114,4 | 118,1 | 150,0 | 153,5 | 301 635 |
+| 4 | 7 161 | 124,9 | 92,4 | 163,7 | 128,9 | 116 319 |
+| 5 | 7 162 | 133,7 | 106,4 | 177,2 | 151,6 | 152 085 |
+| 6 | 7 161 | 147,1 | 169,3 | 192,8 | 221,4 | 287 423 |
+| 7 | 7 162 | 168,7 | 125,3 | 214,0 | 154,1 | 43 964 |
+| 8 | 7 161 | 213,6 | 158,1 | 251,4 | 173,8 | 26 499 |
+| 9 | 7 162 | 285,4 | 223,2 | 319,1 | 250,6 | 114 760 |
+| 10 | 7 161 | 331,0 | 357,8 | 633,6 | 678,7 | 210 239 |
 
 « Observé, au hasard » : fréquence observée du décile x coût moyen observé du décile.
 
@@ -74,8 +76,8 @@ La baseline est une prime unique calculée sur le train.
 
 | Hypothèse | Écart du modèle | Écart de la baseline | Prime de la baseline (train) |
 | --- | ---: | ---: | ---: |
-| Manquants à 0 | 32,3 | 68,2 | 171,31 |
-| Manquants au hasard | 41,0 | 114,4 | 234,00 |
+| Manquants à 0 | 30,8 | 68,4 | 171,31 |
+| Manquants au hasard | 38,4 | 114,5 | 234,00 |
 
 ## Intervalle de confiance de la prime pure (base : portefeuille entier)
 
@@ -94,9 +96,9 @@ La dernière ligne est observée et ne dépend pas du seuil.
 
 | Seuil | Valeur du seuil (train) | Charge par sinistre | Manquants à 0 | Manquants au hasard |
 | --- | ---: | ---: | ---: | ---: |
-| p95 | 4 797,06 | 987,51 | 170,94 | 234,05 |
-| p99 | 16 257,92 | 748,90 | 170,94 | 234,82 |
-| p99,5 | 34 870,89 | 619,96 | 170,92 | 235,71 |
+| p95 | 4 797,06 | 987,51 | 170,90 | 234,03 |
+| p99 | 16 257,92 | 748,90 | 170,90 | 234,80 |
+| p99,5 | 34 870,89 | 619,96 | 170,88 | 235,70 |
 | observé sur le test |  |  | 150,64 | 205,20 |
 
 La mutualisation redistribue l'excédent : changer de seuil déplace surtout la prime entre contrats.
@@ -106,7 +108,7 @@ Conducteurs de 18-25 ans (base : les 7 822 contrats de 18-25 ans du test,
 
 | Seuil | Manquants à 0 | Manquants au hasard |
 | --- | ---: | ---: |
-| p95 | 353,35 | 418,11 |
-| p99 | 365,84 | 434,74 |
-| p99,5 | 372,31 | 444,24 |
+| p95 | 353,27 | 418,04 |
+| p99 | 365,77 | 434,67 |
+| p99,5 | 372,26 | 444,19 |
 | observé sur le test | 410,59 | 474,91 |

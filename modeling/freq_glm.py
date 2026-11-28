@@ -24,6 +24,8 @@ Z95 = 1.959964
 RAPPORT = ROOT / "reports" / "freq_glm.md"
 GRAPHIQUE = ROOT / "reports" / "freq_calibration.png"
 JEUNES = "DrivAge=18-25"
+# Area découpe Density en classes : les GLM ne gardent que log(Density)
+EXCLUES = ("Area",)
 
 
 def fr(valeur: float, decimales: int = 0) -> str:
@@ -70,6 +72,21 @@ def deciles_exposition(prediction: np.ndarray, exposition: np.ndarray) -> np.nda
     return decile
 
 
+def ecart_calibration(prediction: np.ndarray, exposition: np.ndarray, observes: np.ndarray) -> float:
+    """Moyenne, sur les dix déciles, de l'écart absolu entre le rapport observé / prédit et 1."""
+    decile = deciles_exposition(prediction, exposition)
+    totaux = pd.DataFrame({"decile": decile, "obs": observes, "pred": prediction}).groupby("decile").sum()
+    return float((totaux["obs"] / totaux["pred"] - 1).abs().mean())
+
+
+def vif(m: pd.DataFrame, colonne: str) -> float:
+    """Facteur d'inflation de la variance d'une colonne face à toutes les autres, sans pondération."""
+    y = m[colonne].to_numpy()
+    autres = m.drop(columns=colonne).to_numpy()
+    residus = y - autres @ np.linalg.lstsq(autres, y, rcond=None)[0]
+    return float(((y - y.mean()) ** 2).sum() / (residus ** 2).sum())
+
+
 def tableau(entetes: list, lignes: list, texte: int = 1) -> str:
     alignement = ["---"] * texte + ["---:"] * (len(entetes) - texte)
     return "\n".join("| " + " | ".join(map(str, l)) + " |" for l in [entetes, alignement, *lignes])
@@ -87,7 +104,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     jeu = construire()
     train, test = jeu.train, jeu.test
-    m_train, m_test = matrice(jeu.x_train, jeu), matrice(jeu.x_test, jeu)
+    m_train, m_test = matrice(jeu.x_train, jeu, sans=EXCLUES), matrice(jeu.x_test, jeu, sans=EXCLUES)
     y_train, y_test = train["ClaimNb"].to_numpy(float), test["ClaimNb"].to_numpy(float)
     e_train, e_test = train["exposure_capped"].to_numpy(), test["exposure_capped"].to_numpy()
     off_train, off_test = np.log(e_train), np.log(e_test)
@@ -141,6 +158,8 @@ def main():
     # 4. relativités
     lignes_rel = []
     for nom in CATEGORIELLES:
+        if nom in EXCLUES:
+            continue
         for modalite in ordonner(nom, jeu.niveaux[nom]):
             masque = (jeu.x_train[nom] == modalite).to_numpy()
             debut = [nom, modalite, fr(e_train[masque].sum()), fr(y_train[masque].sum())]
@@ -191,7 +210,7 @@ def main():
     uni_meme_ref = uni["18-25"][0] / uni[ref_age][0]
     glm_jeunes = texte_rel(relativite(poisson.params, poisson.bse, JEUNES))
     # diagnostic : le même GLM sans BonusMalus
-    sans_bm = ajuster_poisson(matrice(jeu.x_train, jeu, sans=("BonusMalus",)), y_train, e_train)
+    sans_bm = ajuster_poisson(matrice(jeu.x_train, jeu, sans=EXCLUES + ("BonusMalus",)), y_train, e_train)
     glm_sans_bm = texte_rel(relativite(sans_bm.params, sans_bm.bse, JEUNES))
     ligne_jeunes = (
         f"18-25 ans contre {ref_age} ans : GLM {glm_jeunes[0]} (IC Poisson {glm_jeunes[1]}), univarié {fr(uni_meme_ref, 3)} "
@@ -207,6 +226,25 @@ def main():
         "le modèle ne sépare pas l'effet de l'âge de celui que porte déjà le BonusMalus. "
         f"Cet intervalle est celui de Poisson ; avec l'intervalle quasi-Poisson, retenu pour ce modèle : "
         f"{fr(q_bas, 2)} à {fr(q_haut, 2)}.")
+
+    # 7. Area : redondance avec log(Density), et calibration avec ou sans elle
+    m_area_train, m_area_test = matrice(jeu.x_train, jeu), matrice(jeu.x_test, jeu)
+    code_zone = jeu.x_train["Area"].map({m: i for i, m in enumerate("ABCDEF")})
+    correlation = np.corrcoef(code_zone, jeu.x_train["log_density"])[0, 1]
+    lignes_area = [
+        ["Corrélation entre `Area` (classes A à F codées de 0 à 5) et log(Density)", fr(correlation, 3)],
+        ["VIF de log(Density), variables avec `Area`", fr(vif(m_area_train, "log_density"), 2)],
+        ["VIF de log(Density), variables sans `Area`", fr(vif(m_train, "log_density"), 2)],
+    ]
+    avec_area = ajuster_poisson(m_area_train, y_train, e_train)
+    mu_avec = np.exp(m_area_test.to_numpy() @ avec_area.params.to_numpy() + off_test)
+    ecart_avec, ecart_sans = ecart_calibration(mu_avec, e_test, y_test), ecart_calibration(mu, e_test, y_test)
+    # la phrase n'est écrite que si la dégradation existe
+    if not ecart_sans > ecart_avec:
+        raise AssertionError("La calibration par décile ne se dégrade pas : la phrase écrite serait fausse.")
+    phrase_calibration = (
+        "La calibration par décile du test se dégrade légèrement après le retrait d'`Area` (écart moyen à 1 du rapport "
+        f"observé / prédit : de {fr(ecart_avec, 3)} à {fr(ecart_sans, 3)}), sans test pour savoir si c'est plus que du hasard.")
 
     entetes_rel = ["Variable", "Modalité", "Exposition train", "Sinistres train", "Relativité", "IC 95 % Poisson", "IC 95 % quasi-Poisson"]
     if nb is not None:
@@ -244,10 +282,18 @@ Sinistres observés sur le test : {fr(y_test.sum())}.
 
 {tableau(["Décile", "Contrats", "Exposition", "Observés", "Prédits", "Fréquence observée", "Fréquence prédite", "Observé / prédit"], lignes_cal)}
 
+{phrase_calibration}
+
+## Area et densité
+
+`Area` découpe `Density` en classes. Mesures sur le train :
+
+{tableau(["Mesure", "Valeur"], lignes_area)}
+
 ## Relativités
 
-Références : la modalité la plus exposée du train. `Area` et `log(Density)` sont très corrélées : leurs relativités
-ne s'interprètent pas séparément. Les intervalles supposent des contrats indépendants.
+Références : la modalité la plus exposée du train. `Area`, découpage de `Density` en classes, n'entre pas
+dans le modèle. Les intervalles supposent des contrats indépendants.
 
 {tableau(entetes_rel, lignes_rel, texte=2)}
 """
