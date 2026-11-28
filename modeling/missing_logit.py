@@ -78,7 +78,7 @@ def main():
     rapport = f"""# Logit : à quoi tient l'absence de montant ?
 
 Fichier produit par `modeling/missing_logit.py`. Contrats avec au moins un sinistre déclaré.
-Variable expliquée : aucun montant enregistré (`has_amount` faux). Mêmes variables que la fréquence.
+Variable expliquée : aucun montant enregistré (`has_amount` faux). Variables de la fréquence, plus `Area`.
 
 ## Conclusion
 
