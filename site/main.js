@@ -36,17 +36,17 @@ T("#titre-hero", `Le risque monte avec le <span class="degrade">bonus-malus.</sp
 T("#chapeau-hero",
   `Sur ${entier.format(P.contrats)} contrats, la fréquence de sinistres passe de ${pct.format(C.bonusmalus.frequence_50)} ` +
   `au bonus-malus 50 à ${pct.format(C.bonusmalus.frequence_plus_100)} au-delà de 100. Le relief montre où le risque se concentre.`);
-T("#t-bm", `${un.format(C.bonusmalus.ratio)} fois plus de sinistres au-delà de 100.`);
+T("#t-bm", `Une fréquence ${un.format(C.bonusmalus.ratio)} fois plus élevée au-delà de 100.`);
 T("#p-bm",
-  `${pct.format(C.bonusmalus.frequence_plus_100)} au-delà de 100, contre ${pct.format(C.bonusmalus.frequence_50)} à 50. ` +
-  `Un conducteur débute à 100 et ne descend vers 50 qu'après des années sans sinistre : d'où la diagonale.`);
+  `${pct.format(C.bonusmalus.frequence_plus_100)} de sinistres par année d'exposition au-delà de 100, contre ` +
+  `${pct.format(C.bonusmalus.frequence_50)} au bonus-malus 50. Sur la surface, la hauteur est cette fréquence.`);
 T("#t-a", `La prime pure vaut <em class="va">${entier.format(P.prime_a)}</em> si les sinistres sans montant valent 0.`);
 T("#p-a",
   `Pour ${pct.format(P.part_sans_montant)} des sinistres, aucun coût n'est connu. Les compter à 0 est l'hypothèse A, le plancher : ` +
-  `${entier.format(P.prime_a)} par contrat et par an sur le portefeuille.`);
+  `${entier.format(P.prime_a)} par année d'exposition sur le portefeuille.`);
 T("#t-b", `…ou <em class="vb">${entier.format(P.prime_b)}</em> s'ils coûtent comme les autres.`);
 T("#p-b",
-  `L'hypothèse B n'est pas démontrée : l'écart de ${entier.format(P.prime_b - P.prime_a)} est une incertitude sur les données, pas un aléa. ` +
+  `L'hypothèse B n'est pas démontrée : l'écart de ${entier.format(P.prime_b - P.prime_a)} est une incertitude sur les données, pas un aléa statistique. ` +
   `Elle se concentre sur les véhicules neufs, ${fois(C.neufs.ratio)}, dont ${pct.format(C.neufs.part_sans_montant)} des sinistres n'ont pas de montant.`);
 T("#t-age", `Les 18-25 ans sinistrent ${un.format(C.jeunes.ratio)} fois plus que la moyenne.`);
 T("#p-age",
@@ -54,14 +54,15 @@ T("#p-age",
   `il ne sépare pas l'effet de l'âge de celui du bonus-malus ou du véhicule.`);
 const nTracees = D.cases.flat().filter((c) => c && c.tracee).length;
 T("#m-donnees",
-  `${entier.format(P.contrats)} contrats, ${entier.format(P.exposition)} années d'exposition, ${entier.format(P.sinistres)} sinistres ` +
-  `(freMTPL2, OpenML). Le relief regroupe l'âge par 4 ans et le bonus-malus par tranches de 5 points.`);
+  `${entier.format(P.contrats)} contrats, ${entier.format(P.exposition)} années d'exposition (plafonnée à 1 an par contrat), ` +
+  `${entier.format(P.sinistres)} sinistres (freMTPL2, OpenML). Le relief regroupe l'âge du conducteur en ${NA} tranches ` +
+  `(de ${D.ages[0]} ans à ${D.ages[NA - 1]} ans) et le bonus-malus en ${NB} tranches (de ${D.bonusmalus[0]} à ${D.bonusmalus[NB - 1]}).`);
 T("#m-montants",
   `Montants écrêtés au 99e centile par sinistre ; l'excédent est réparti à parts égales (${deux.format(D.charge_mutualisation)} ` +
   `par sinistre chiffré), ce qui conserve les primes du portefeuille. Unité monétaire de la source, hors chargements.`);
 T("#m-limites",
   `Une case n'est tracée qu'à partir de ${entier.format(D.seuils.exposition_min)} années d'exposition et ${D.seuils.sinistres_chiffres_min} ` +
-  `sinistres chiffrés (${nTracees} cases sur ${NA * NB}) : un trou est une donnée absente, pas un zéro.`);
+  `sinistres chiffrés (${nTracees} cases sur ${NA * NB}) : un trou signale une case trop peu fournie, pas une valeur nulle.`);
 const HYPOTHESES = {
   a: "Hypothèse A : sinistres sans montant à 0, le plancher.",
   b: "Hypothèse B : ils coûtent comme les autres. Non démontrée.",

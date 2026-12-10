@@ -1,13 +1,14 @@
 """Export des données du site : une grille âge du conducteur x BonusMalus, écrite dans site/data/surface.json.
 
-Pourquoi la base et pas seulement le parquet : powerbi/data/faits_contrats.parquet ne garde que des tranches
-(5 âges x 4 BonusMalus), trop grossières pour une surface. La grille fine se lit dans mart_policy_claims, la table
-dont le parquet est tiré ; les totaux du portefeuille sont ensuite recalculés sur le parquet et doivent coïncider,
-sinon le script s'arrête sans rien écrire.
+Pourquoi la base et pas seulement le parquet : le parquet de l'export en étoile (powerbi/data/faits_contrats.parquet)
+ne garde que des tranches (5 âges x 4 BonusMalus), trop grossières pour une surface. La grille fine se lit dans
+mart_policy_claims, la table dont ce parquet est tiré ; les totaux du portefeuille sont ensuite recalculés sur le
+parquet et doivent coïncider, sinon le script s'arrête sans rien écrire.
 
-Montants : écrêtés au p99 par sinistre (total_amount_capped du mart), l'excédent étant réparti à parts égales sur
-chaque sinistre chiffré, comme dans le tarif (sev_glm). Un seul gros sinistre ne fait donc pas une aiguille, et les
-primes pures du portefeuille restent exactement celles des mesures Power BI.
+Montants : écrêtés au p99 par sinistre (total_amount_capped du mart, p99 de tous les montants, et non celui du seul jeu
+d'entraînement que le tarif utilise : la charge de mutualisation diffère donc de celle de sev_glm), l'excédent étant
+réparti à parts égales sur chaque sinistre chiffré. Un seul gros sinistre ne fait donc pas une aiguille, et les primes
+pures du portefeuille restent celles des montants bruts (contrôlé : mêmes valeurs que prime A et prime B du parquet).
 
 A : sinistres sans montant à 0 (plancher). B : ils coûtent comme les sinistres chiffrés (non démontrée).
 Lecture seule de la base. Lancer depuis la racine : .venv\\Scripts\\python.exe site\\export.py
@@ -31,6 +32,14 @@ SINISTRES_CHIFFRES_MIN = 15
 AGES = [(a, a + 3) for a in range(18, 86, 4)] + [(86, None)]
 # BonusMalus : 50 seul (le tiers de l'exposition), pas de 5 jusqu'à 100, puis deux tranches larges, peu exposées.
 BONUSMALUS = [(50, 50)] + [(b, b + 4) for b in range(51, 100, 5)] + [(101, 125), (126, None)]
+
+
+def ouvrir(*args, **kwargs):
+    """Connexion DuckDB à un seul thread : la somme de flottants en parallèle dépend de l'ordre des threads et peut
+    changer le dernier chiffre d'une exécution à l'autre. Avec un thread, l'export est identique à chaque lancement."""
+    con = duckdb.connect(*args, **kwargs)
+    con.execute("SET threads TO 1")
+    return con
 
 
 def libelle(bas, haut):
@@ -67,7 +76,7 @@ def groupe(con, expression_groupe, charge):
 
 def calculer_constats(charge, frequence, portefeuille):
     """Les chiffres cités dans le texte du site, recalculés ici plutôt que saisis."""
-    with duckdb.connect(str(DB_PATH), read_only=True) as con:
+    with ouvrir(str(DB_PATH), read_only=True) as con:
         ages = groupe(con, """CASE WHEN DrivAge <= 25 THEN '18-25' WHEN DrivAge <= 35 THEN '26-35'
                               WHEN DrivAge <= 50 THEN '36-50' WHEN DrivAge <= 65 THEN '51-65' ELSE '66+' END""", charge)
         vehicules = groupe(con, """CASE WHEN VehAge = 0 THEN '0' WHEN VehAge <= 4 THEN '1-4'
@@ -93,7 +102,7 @@ def calculer_constats(charge, frequence, portefeuille):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    with duckdb.connect(str(DB_PATH), read_only=True) as con:
+    with ouvrir(str(DB_PATH), read_only=True) as con:
         # charge de mutualisation : excédent au-delà du p99, par sinistre chiffré, sur tout le portefeuille
         montant, ecrete, chiffres = con.execute("""
             SELECT SUM(total_amount), SUM(total_amount_capped), SUM(n_amount_lines) FROM mart_policy_claims
@@ -112,8 +121,8 @@ def main():
             FROM mart_policy_claims
         """).fetchone()
 
-    # contrôle contre le parquet de Power BI : mêmes contrats, mêmes totaux
-    with duckdb.connect() as con:
+    # contrôle contre le parquet de l'export en étoile : mêmes contrats, mêmes totaux
+    with ouvrir() as con:
         ref = con.execute(f"""
             SELECT COUNT(*), SUM(exposition_plafonnee), SUM(sinistres), SUM(sinistres_chiffres), SUM(montant)
             FROM read_parquet('{PARQUET.as_posix()}')
@@ -156,7 +165,7 @@ def main():
 
     donnees = {
         "constats": constats,
-        "source": "freMTPL2 (OpenML), mart_policy_claims ; totaux contrôlés contre powerbi/data/faits_contrats.parquet",
+        "source": "freMTPL2 (OpenML), mart_policy_claims ; totaux contrôlés contre le parquet de l'export en étoile (powerbi/data/faits_contrats.parquet)",
         "ages": [libelle(*t) for t in AGES],
         "bonusmalus": [libelle(*t) for t in BONUSMALUS],
         "seuils": {"exposition_min": EXPOSITION_MIN, "sinistres_chiffres_min": SINISTRES_CHIFFRES_MIN},
