@@ -7,6 +7,8 @@
   <img alt="DuckDB" src="https://img.shields.io/badge/DuckDB-1F4E9C?logo=duckdb&logoColor=white">
   <img alt="dbt" src="https://img.shields.io/badge/dbt-1F4E9C">
   <img alt="SQL" src="https://img.shields.io/badge/SQL-1F4E9C">
+  <img alt="LightGBM" src="https://img.shields.io/badge/LightGBM-1F4E9C">
+  <a href="https://github.com/souhail-elfahi/fremtpl2-insurance/actions/workflows/ci.yml"><img alt="CI GitHub Actions" src="https://github.com/souhail-elfahi/fremtpl2-insurance/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="tests : 14, dont 12 réussis et 2 avertissements documentés" src="https://img.shields.io/badge/tests-14%2C%20dont%2012%20r%C3%A9ussis%20et%202%20avertissements%20document%C3%A9s-1C1C1C">
 </p>
 
@@ -93,7 +95,24 @@ Prime modélisée = fréquence (GLM Poisson) × (coût (GLM Gamma) + charge de m
 *Lecture : la diagonale correspond à une prime unique ; plus la courbe s'en écarte vers le bas, mieux le modèle classe les risques (les trois courbes restent sous la diagonale, à moins de 0,001 près).*<br>
 *Gini sur les montants observés (manquants à 0), sur le test du découpage de référence : 0,260, IC 95 % de 0,177 à 0,334 ; médiane sur 20 autres découpages : 0,296.*
 
-Rapports : [fréquence](reports/freq_glm.md), [coût et mutualisation](reports/sev_glm.md), [prime pure](reports/pure_premium.md), [évaluation](reports/evaluate.md).
+Rapports : [fréquence](reports/freq_glm.md), [coût et mutualisation](reports/sev_glm.md), [prime pure](reports/pure_premium.md), [évaluation](reports/evaluate.md), [GLM ou LightGBM](reports/lgbm.md).
+
+## GLM ou LightGBM ?
+
+Deux LightGBM sur le même train / test : (a) Tweedie sur la prime par année d'exposition, (b) Poisson sur la fréquence, multipliée par le même coût Gamma que le GLM. Même hypothèse « au hasard » pour les montants manquants, réglage léger sur une validation prise dans le train.
+
+<img src="reports/lorenz_glm_lgbm.png" width="600" alt="Courbes de Lorenz sur le test pour le GLM (Gini 0,260), LightGBM Tweedie (0,309) et LightGBM Poisson x Gamma (0,323). Les deux courbes LightGBM passent sous celle du GLM sur la plus grande partie de l'exposition.">
+
+| Sur le test | GLM | LightGBM (a) | LightGBM (b) |
+|---|---:|---:|---:|
+| Gini, montants observés (IC 95 %) | 0,260 (0,177 à 0,334) | 0,309 (0,223 à 0,387) | 0,323 (0,246 à 0,393) |
+| Déviance Tweedie (p = 1,5) | 90,19 | 87,87 | 87,49 |
+| Prédit / observé | 1,144 | 1,093 | 1,140 |
+
+- **Verdict :** la variante (b) classe mieux que le GLM au-delà du bruit (écart de Gini 0,063, IC 0,012 à 0,118), et sur 5 autres découpages sur 5. Elle ne corrige pas le niveau.
+- **Le GLM reste le tarif :** ses relativités se lisent et s'ajustent variable par variable. LightGBM sert de contrôle : il montre que les tranches 18-25 et BonusMalus 76-100 du GLM sont trop grossières.
+
+Détail : [rapport LightGBM](reports/lgbm.md). Synthèse pour décider : [note tarifaire](reports/note_tarifaire.md).
 
 ## Limites
 
@@ -118,6 +137,9 @@ python -m venv .venv
 .venv\Scripts\python.exe modeling\sev_glm.py
 .venv\Scripts\python.exe modeling\pure_premium.py
 .venv\Scripts\python.exe modeling\missing_logit.py
+.venv\Scripts\python.exe modeling\evaluate.py
+.venv\Scripts\python.exe modeling\lgbm.py
+.venv\Scripts\python.exe powerbi\export.py
 ```
 
 Les chiffres de cette page viennent de [`checks.py`](checks.py), des tests dbt, de [`analyses/indicateurs.sql`](analyses/indicateurs.sql) et, pour la modélisation, des rapports du dossier [`reports/`](reports).
@@ -132,8 +154,10 @@ Les chiffres de cette page viennent de [`checks.py`](checks.py), des tests dbt, 
 - [x] Mutualisation de l'excédent d'écrêtement
 - [x] GLM Poisson (fréquence)
 - [ ] GLM Gamma (coût) : ajusté, intervalles seulement indicatifs à cause des montants forfaitaires
-- [ ] Power BI
-- [ ] Note tarifaire d'une page
+- [x] LightGBM face au GLM (Tweedie et Poisson)
+- [x] Intégration continue (GitHub Actions : ingestion, dbt run, dbt test)
+- [x] Note tarifaire d'une page
+- [ ] Power BI : export et mesures prêts ([guide](powerbi/GUIDE.md)), rapport à construire
 
 ## Registre de décisions
 
