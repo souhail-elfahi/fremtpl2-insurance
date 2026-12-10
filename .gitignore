@@ -5,3 +5,4 @@ target/
 logs/
 __pycache__/
 CLAUDE.md
+powerbi/_backup/
