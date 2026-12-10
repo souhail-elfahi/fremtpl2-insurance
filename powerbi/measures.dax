@@ -1,0 +1,84 @@
+// Mesures DAX du rapport freMTPL2, à créer dans la table faits_contrats (Accueil > Nouvelle mesure).
+// Mêmes définitions que les rapports Python : primes par année d'exposition plafonnée, montants bruts, sans orphelins.
+// Montants dans l'unité monétaire de la source (non précisée par OpenML) : aucun symbole monétaire.
+
+// ---------- Volumes ----------
+Contrats = COUNTROWS ( faits_contrats )
+
+Exposition = SUM ( faits_contrats[exposition_plafonnee] )
+
+Sinistres = SUM ( faits_contrats[sinistres] )
+
+Sinistres chiffrés = SUM ( faits_contrats[sinistres_chiffres] )
+
+Sinistres sans montant = SUM ( faits_contrats[sinistres_sans_montant] )
+
+// les montants vides (coût inconnu) sont ignorés par SUM : ce n'est pas un 0
+Montant observé = SUM ( faits_contrats[montant] )
+
+// ---------- Indicateurs ----------
+Fréquence = DIVIDE ( [Sinistres], [Exposition] )
+
+Coût moyen = DIVIDE ( [Montant observé], [Sinistres chiffrés] )
+
+// Hypothèse A : les sinistres sans montant coûtent 0 (plancher)
+Prime pure A (manquants à 0) = DIVIDE ( [Montant observé], [Exposition] )
+
+// Hypothèse B : ils coûtent en moyenne comme les sinistres chiffrés (non démontrée)
+Prime pure B (au hasard) = [Fréquence] * [Coût moyen]
+
+Écart B - A = [Prime pure B (au hasard)] - [Prime pure A (manquants à 0)]
+
+// ---------- Qualité ----------
+Part des sinistres sans montant = DIVIDE ( [Sinistres sans montant], [Sinistres] )
+
+Part des contrats sinistrés sans montant =
+VAR sinistres_ = FILTER ( faits_contrats, faits_contrats[sinistres] > 0 )
+RETURN
+    DIVIDE (
+        COUNTROWS ( FILTER ( sinistres_, ISBLANK ( faits_contrats[montant] ) ) ),
+        COUNTROWS ( sinistres_ )
+    )
+
+Part des sinistres chiffrés = DIVIDE ( [Sinistres chiffrés], [Sinistres] )
+
+Contrats à exposition plafonnée =
+CALCULATE ( [Contrats], faits_contrats[exposition_plafonnee_signal] = TRUE () )
+
+// ---------- Modèles (test seulement) ----------
+// Les primes prédites n'existent que sur le test : les comparaisons se font sur ces contrats.
+Exposition test = CALCULATE ( [Exposition], faits_contrats[jeu] = "test" )
+
+Prime observée test (au hasard) =
+CALCULATE ( [Prime pure B (au hasard)], faits_contrats[jeu] = "test" )
+
+Prime observée test (à 0) =
+CALCULATE ( [Prime pure A (manquants à 0)], faits_contrats[jeu] = "test" )
+
+// moyennes pondérées par l'exposition, comme dans reports/pure_premium.md et reports/lgbm.md
+Prime prédite GLM =
+DIVIDE (
+    SUMX ( FILTER ( faits_contrats, faits_contrats[jeu] = "test" ),
+        faits_contrats[prime_glm] * faits_contrats[exposition_plafonnee] ),
+    [Exposition test]
+)
+
+Prime prédite LightGBM Tweedie =
+DIVIDE (
+    SUMX ( FILTER ( faits_contrats, faits_contrats[jeu] = "test" ),
+        faits_contrats[prime_lgbm_tweedie] * faits_contrats[exposition_plafonnee] ),
+    [Exposition test]
+)
+
+Prime prédite LightGBM Poisson =
+DIVIDE (
+    SUMX ( FILTER ( faits_contrats, faits_contrats[jeu] = "test" ),
+        faits_contrats[prime_lgbm_poisson] * faits_contrats[exposition_plafonnee] ),
+    [Exposition test]
+)
+
+Prédit / observé GLM = DIVIDE ( [Prime prédite GLM], [Prime observée test (au hasard)] )
+
+Prédit / observé LightGBM Tweedie = DIVIDE ( [Prime prédite LightGBM Tweedie], [Prime observée test (au hasard)] )
+
+Prédit / observé LightGBM Poisson = DIVIDE ( [Prime prédite LightGBM Poisson], [Prime observée test (au hasard)] )
