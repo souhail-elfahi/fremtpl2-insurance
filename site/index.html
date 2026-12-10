@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>freMTPL2 · le risque auto en relief</title>
+  <meta name="description" content="Le risque auto en relief : fréquence de sinistres et prime pure selon l'âge du conducteur et le bonus-malus, sur le jeu freMTPL2.">
+  <meta name="theme-color" content="#0B0E13">
+
+  <!-- Aperçu social : URL absolues, obligatoires pour les robots de LinkedIn, X, Slack… -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="freMTPL2 · le risque auto en relief">
+  <meta property="og:description" content="Fréquence de sinistres et prime pure selon l'âge du conducteur et le bonus-malus : une surface 3D interactive.">
+  <meta property="og:url" content="https://souhail-elfahi.github.io/fremtpl2-insurance/">
+  <meta property="og:image" content="https://souhail-elfahi.github.io/fremtpl2-insurance/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Surface 3D du risque auto selon l'âge du conducteur et le bonus-malus, sur fond sombre.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="freMTPL2 · le risque auto en relief">
+  <meta name="twitter:description" content="Fréquence de sinistres et prime pure selon l'âge du conducteur et le bonus-malus : une surface 3D interactive.">
+  <meta name="twitter:image" content="https://souhail-elfahi.github.io/fremtpl2-insurance/og-image.png">
+
+  <!-- Polices auto-hébergées, préchargées : le texte reste invisible jusqu'à leur arrivée (font-display: block), jamais de saut de police -->
+  <link rel="preload" href="fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- three.js 0.170.0 hébergé dans site/vendor/ (licence MIT à côté) ; chemins relatifs : le site est servi sous /fremtpl2-insurance/ -->
+  <link rel="modulepreload" href="vendor/three/three.module.js">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="progression" id="progression" aria-hidden="true"></div>
+  <div id="scene" aria-hidden="true"></div>
+  <div class="voile" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="marque" href="#haut" aria-label="freMTPL2, haut de page">
+      <span class="logo" aria-hidden="true"></span>freMTPL2
+    </a>
+    <nav class="liens" aria-label="Sections">
+      <a href="#constats">Constats</a>
+      <a href="#explorer">Explorer</a>
+      <a href="#methode">Méthode</a>
+    </nav>
+    <a class="bouton bouton-mince" href="https://github.com/souhail-elfahi/fremtpl2-insurance" target="_blank" rel="noopener">
+      Code source
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h8v8M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </header>
+
+  <main id="haut">
+    <!-- ======== Hero ======== -->
+    <section class="hero" data-vue="frequence">
+      <div class="colonne">
+        <p class="kicker revele"><span class="point"></span><span id="kicker"></span></p>
+        <h1 class="revele" style="--d:1"><span id="titre-hero"></span></h1>
+        <p class="chapeau revele" style="--d:2" id="chapeau-hero"></p>
+        <div class="actions revele" style="--d:3">
+          <a class="bouton bouton-plein" href="#explorer">
+            Explorer la surface
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="bouton bouton-contour" href="#constats">Lire les constats</a>
+        </div>
+      </div>
+      <a class="defiler revele" style="--d:5" href="#chiffres" aria-label="Défiler vers les chiffres">
+        <span>Défiler</span><i></i>
+      </a>
+    </section>
+
+    <!-- ======== Chiffres ======== -->
+    <section class="chiffres" id="chiffres" data-vue="frequence">
+      <ul class="bande" id="bande"></ul>
+    </section>
+
+    <!-- ======== Constats ======== -->
+    <div id="constats"></div>
+    <section class="etape" data-vue="frequence">
+      <article class="carte revele">
+        <p class="etiquette-carte">01 · Bonus-malus</p>
+        <h2 id="t-bm"></h2>
+        <p id="p-bm"></p>
+      </article>
+    </section>
+
+    <section class="etape" data-vue="prime" data-h="a">
+      <article class="carte revele">
+        <p class="etiquette-carte">02 · Prime pure</p>
+        <h2 id="t-a"></h2>
+        <p id="p-a"></p>
+      </article>
+    </section>
+
+    <section class="etape" data-vue="prime" data-h="b">
+      <article class="carte revele">
+        <p class="etiquette-carte">03 · Le doute sur les montants</p>
+        <h2 id="t-b"></h2>
+        <p id="p-b"></p>
+        <div class="halteres" id="halteres" role="img" aria-label="Prime pure par âge du véhicule, hypothèses A et B"></div>
+      </article>
+    </section>
+
+    <section class="etape" data-vue="frequence">
+      <article class="carte revele">
+        <p class="etiquette-carte">04 · Âge du conducteur</p>
+        <h2 id="t-age"></h2>
+        <p id="p-age"></p>
+        <div class="barres" id="barres" role="img" aria-label="Fréquence de sinistres par âge du conducteur"></div>
+      </article>
+    </section>
+
+    <!-- ======== Explorer ======== -->
+    <section class="explorer" id="explorer" data-explorer>
+      <div class="invite revele">
+        <p class="etiquette-carte">À vous</p>
+        <h2>Tournez, survolez, comparez.</h2>
+        <p>Glissez pour faire pivoter la surface. Survolez une case pour sa valeur exacte, puis basculez entre fréquence et prime pure.</p>
+      </div>
+    </section>
+
+    <!-- ======== Méthode ======== -->
+    <section class="methode" id="methode" data-vue="frequence">
+      <h2 class="revele">Comment lire ces chiffres</h2>
+      <div class="grille3">
+        <article class="carte revele" style="--d:0">
+          <p class="etiquette-carte">Données</p>
+          <p id="m-donnees"></p>
+        </article>
+        <article class="carte revele" style="--d:1">
+          <p class="etiquette-carte">Montants</p>
+          <p id="m-montants"></p>
+        </article>
+        <article class="carte revele" style="--d:2">
+          <p class="etiquette-carte">Limites</p>
+          <p id="m-limites"></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <p>freMTPL2 · Données OpenML, prime pure hors chargements, unité monétaire de la source.</p>
+    <p>Polices Sora et Inter, licence SIL OFL. 3D : Three.js.</p>
+  </footer>
+
+  <!-- Barre d'outils de l'explorateur, visible quand on arrive dans la section -->
+  <div class="barre-outils" id="barre-outils" aria-hidden="true">
+    <div class="segmente" role="group" aria-label="Indicateur">
+      <button type="button" data-vue-btn="frequence" aria-pressed="true">Fréquence</button>
+      <button type="button" data-vue-btn="prime" aria-pressed="false">Prime pure</button>
+    </div>
+    <button type="button" id="ab" class="ab" hidden>
+      <span class="a">A</span>
+      <svg viewBox="0 0 24 10" aria-hidden="true"><path d="M1 5h21M18 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="b">B</span>
+    </button>
+    <p class="hypothese" id="hypothese" hidden></p>
+  </div>
+
+  <div id="infobulle" class="infobulle" role="status" hidden></div>
+  <noscript><p class="erreur">Cette page a besoin de JavaScript et de WebGL.</p></noscript>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
