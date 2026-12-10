@@ -1,0 +1,10 @@
+{
+  "name": "freMTPL2 sobre",
+  "dataColors": ["#1F4E9C", "#B3261E", "#C29200", "#1C1C1C", "#7A93C4", "#8C8C8C"],
+  "background": "#FFFFFF",
+  "foreground": "#1C1C1C",
+  "tableAccent": "#1F4E9C",
+  "good": "#1F4E9C",
+  "bad": "#B3261E",
+  "neutral": "#8C8C8C"
+}
