@@ -10,13 +10,14 @@
   <!-- Polices auto-hébergées, préchargées : le texte reste invisible jusqu'à leur arrivée (font-display: block), jamais de saut de police -->
   <link rel="preload" href="fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+  <!-- three.js 0.170.0 hébergé dans site/vendor/ (licence MIT à côté) ; chemins relatifs : le site est servi sous /fremtpl2-insurance/ -->
+  <link rel="modulepreload" href="vendor/three/three.module.js">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
       }
     }
   </script>
