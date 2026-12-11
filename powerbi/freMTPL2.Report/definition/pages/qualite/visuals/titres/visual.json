@@ -1,0 +1,204 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.8.0/schema.json",
+  "name": "titres",
+  "position": {
+    "x": 40,
+    "y": 24,
+    "z": 2,
+    "height": 100,
+    "width": 1200,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Sinistres sans montant"
+                }
+              },
+              "queryRef": "_Mesures.Sinistres sans montant",
+              "nativeQueryRef": "Sinistres sans montant",
+              "displayName": "sm"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Sinistres"
+                }
+              },
+              "queryRef": "_Mesures.Sinistres",
+              "nativeQueryRef": "Sinistres",
+              "displayName": "s"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vega'"
+                }
+              }
+            },
+            "renderMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'svg'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"$schema\":\"https://vega.github.io/schema/vega/v5.json\",\"width\":1200,\"height\":100,\"padding\":0,\"autosize\":\"none\",\"background\":\"transparent\",\"data\":[{\"name\":\"dataset\"}],\"marks\":[{\"type\":\"text\",\"from\":{\"data\":\"dataset\"},\"encode\":{\"update\":{\"x\":{\"value\":20},\"y\":{\"value\":20.5},\"fill\":{\"value\":\"#36C5F0\"},\"font\":{\"value\":\"Inter Medium, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":11.52},\"fontWeight\":{\"value\":\"normal\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"},\"fillOpacity\":{\"value\":1},\"text\":{\"value\":\"QUALITÉ DES DONNÉES · FREMTPL2\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"dataset\"},\"encode\":{\"update\":{\"x\":{\"value\":0},\"y\":{\"value\":68},\"fill\":{\"value\":\"#EEF2F7\"},\"font\":{\"value\":\"Sora SemiBold, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":35.2},\"fontWeight\":{\"value\":\"normal\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"},\"fillOpacity\":{\"value\":1},\"text\":{\"signal\":\"''Ce que les données ne disent pas.''\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"dataset\"},\"encode\":{\"update\":{\"x\":{\"value\":0},\"y\":{\"value\":96},\"fill\":{\"value\":\"#A3ADBD\"},\"font\":{\"value\":\"Inter, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":16},\"fontWeight\":{\"value\":\"normal\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"},\"fillOpacity\":{\"value\":1},\"text\":{\"signal\":\"(round(datum.sm)>=1000?floor(round(datum.sm)/1000)+'' ''+pad(''''+(round(datum.sm)%1000),3,''0'',''left''):''''+round(datum.sm))+'' sinistres sur ''+(round(datum.s)>=1000?floor(round(datum.s)/1000)+'' ''+pad(''''+(round(datum.s)%1000),3,''0'',''left''):''''+round(datum.s))+'' n\\\\''ont pas de montant.''\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"dataset\"},\"encode\":{\"update\":{\"x\":{\"value\":779},\"y\":{\"value\":53},\"fill\":{\"value\":\"#6B7588\"},\"font\":{\"value\":\"Inter Medium, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":11.52},\"fontWeight\":{\"value\":\"normal\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"},\"fillOpacity\":{\"value\":1},\"text\":{\"value\":\"ZONE\"}}}}]}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

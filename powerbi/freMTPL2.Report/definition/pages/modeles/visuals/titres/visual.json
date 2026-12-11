@@ -1,0 +1,204 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.8.0/schema.json",
+  "name": "titres",
+  "position": {
+    "x": 40,
+    "y": 24,
+    "z": 2,
+    "height": 100,
+    "width": 1200,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Gini GLM"
+                }
+              },
+              "queryRef": "_Mesures.Gini GLM",
+              "nativeQueryRef": "Gini GLM",
+              "displayName": "g"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Gini LightGBM Poisson"
+                }
+              },
+              "queryRef": "_Mesures.Gini LightGBM Poisson",
+              "nativeQueryRef": "Gini LightGBM Poisson",
+              "displayName": "b"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vega'"
+                }
+              }
+            },
+            "renderMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'svg'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"$schema\":\"https://vega.github.io/schema/vega/v5.json\",\"width\":1200,\"height\":100,\"padding\":0,\"autosize\":\"none\",\"background\":\"transparent\",\"data\":[{\"name\":\"dataset\"}],\"marks\":[{\"type\":\"text\",\"from\":{\"data\":\"dataset\"},\"encode\":{\"update\":{\"x\":{\"value\":20},\"y\":{\"value\":20.5},\"fill\":{\"value\":\"#36C5F0\"},\"font\":{\"value\":\"Inter Medium, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":11.52},\"fontWeight\":{\"value\":\"normal\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"},\"fillOpacity\":{\"value\":1},\"text\":{\"value\":\"GLM OU LIGHTGBM · FREMTPL2\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"dataset\"},\"encode\":{\"update\":{\"x\":{\"value\":0},\"y\":{\"value\":68},\"fill\":{\"value\":\"#EEF2F7\"},\"font\":{\"value\":\"Sora SemiBold, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":35.2},\"fontWeight\":{\"value\":\"normal\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"},\"fillOpacity\":{\"value\":1},\"text\":{\"signal\":\"(datum.b>datum.g?''LightGBM classe mieux que le GLM.'':''Le GLM classe aussi bien que LightGBM.'')\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"dataset\"},\"encode\":{\"update\":{\"x\":{\"value\":0},\"y\":{\"value\":96},\"fill\":{\"value\":\"#A3ADBD\"},\"font\":{\"value\":\"Inter, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":16},\"fontWeight\":{\"value\":\"normal\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"},\"fillOpacity\":{\"value\":1},\"text\":{\"signal\":\"''Gini sur le test : GLM ''+(floor(round((datum.g)*1000)/1000)+'',''+pad(''''+(round((datum.g)*1000)%1000),3,''0'',''left''))+'', LightGBM ''+(floor(round((datum.b)*1000)/1000)+'',''+pad(''''+(round((datum.b)*1000)%1000),3,''0'',''left''))+''. Un seul découpage train / test : l\\\\''écart reste fragile.''\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"dataset\"},\"encode\":{\"update\":{\"x\":{\"value\":779},\"y\":{\"value\":53},\"fill\":{\"value\":\"#6B7588\"},\"font\":{\"value\":\"Inter Medium, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":11.52},\"fontWeight\":{\"value\":\"normal\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"},\"fillOpacity\":{\"value\":1},\"text\":{\"value\":\"ZONE\"}}}}]}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
