@@ -1,0 +1,139 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 852.4618399949278,
+            "y": 252.23313056599932
+          },
+          "nodeIndex": "_Mesures",
+          "nodeLineageTag": "45578e34-0cfd-4983-9c51-939630f68b5d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.46183999492791,
+            "y": 174.34766014976418
+          },
+          "nodeIndex": "dim_age_conducteur",
+          "nodeLineageTag": "deba962d-43b1-412e-a734-bef40f377409",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.42860099627842,
+            "y": 520.18690948198378
+          },
+          "nodeIndex": "dim_age_vehicule",
+          "nodeLineageTag": "38a9dbc7-b0a3-4c8d-a8bd-e12534466470",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 396.20584941356606
+          },
+          "nodeIndex": "dim_bonusmalus",
+          "nodeLineageTag": "86449504-3372-480f-b3b6-746e163befd6",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50.034816614203351,
+            "y": 83.597756019906114
+          },
+          "nodeIndex": "dim_marque",
+          "nodeLineageTag": "715bb7dc-e137-440c-8edf-e8fa45912cd7",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.20473380521207,
+            "y": 626.46626113199864
+          },
+          "nodeIndex": "dim_region",
+          "nodeLineageTag": "07c26abb-75a9-47c0-9592-a12802b00e33",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.25250372435158,
+            "y": -50
+          },
+          "nodeIndex": "dim_zone",
+          "nodeLineageTag": "6ccc111e-925b-433b-b6d2-03f051b4eedc",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.23521362384304,
+            "y": 212.66546997763169
+          },
+          "nodeIndex": "faits_contrats",
+          "nodeLineageTag": "5d5c7c92-6019-49f0-a477-8e7a3c2410a5",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136.4618399949277,
+            "y": 326.23313056599932
+          },
+          "nodeIndex": "qualite_donnees",
+          "nodeLineageTag": "889a9769-fd4b-42d3-aa3e-f08bc199acbb",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Toutes les tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Toutes les tables",
+  "defaultDiagram": "Toutes les tables"
+}

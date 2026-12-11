@@ -68,7 +68,7 @@ def main():
 
     with duckdb.connect(str(DB_PATH), read_only=True) as lecture:
         contrats = lecture.execute("""
-            SELECT IDpol, ClaimNb, exposure, exposure_capped, exposure_flag, n_amount_lines, total_amount,
+            SELECT IDpol, ClaimNb, exposure, exposure_capped, exposure_flag, n_amount_lines, total_amount, total_amount_capped,
                    DrivAge, VehAge, BonusMalus, Region::VARCHAR AS Region, VehBrand::VARCHAR AS VehBrand,
                    Area::VARCHAR AS Area
             FROM mart_policy_claims ORDER BY IDpol
@@ -87,6 +87,9 @@ def main():
         "sinistres_chiffres": contrats["n_amount_lines"],
         "sinistres_sans_montant": (contrats["ClaimNb"] - contrats["n_amount_lines"]).clip(lower=0),
         "montant": contrats["total_amount"],  # vide = contrat sinistré sans montant (coût inconnu)
+        # montants écrêtés au p99 de tous les montants (total_amount_capped du mart) : base des mesures « plafonnées »,
+        # alignées sur le site (site/export.py) ; l'excédent est remis à parts égales par la mesure Charge de mutualisation
+        "montant_ecrete": contrats["total_amount_capped"],
         "tranche_age": tranches["DrivAge"],
         "tranche_age_vehicule": tranches["VehAge"],
         "tranche_bonusmalus": tranches["BonusMalus"],

@@ -1,0 +1,41 @@
+/// Gini de chaque modèle sur le test (powerbi/export_scores.py, même calcul que reports/lgbm.md) ; sans relation
+table scores_modeles
+	lineageTag: 8e0f5db1-90c5-4bfa-8120-4af3f4565448
+
+	column modele
+		dataType: string
+		lineageTag: 0a610407-b1b1-42e7-9e6e-3430ef3fd371
+		summarizeBy: none
+		sourceColumn: modele
+		sortByColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1983fbe3-7ce4-4270-b758-afd0f370b534
+		summarizeBy: none
+		sourceColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column gini
+		dataType: double
+		formatString: 0.000
+		lineageTag: 084bb6bc-ac4e-4efe-b14e-42fad53d8e42
+		summarizeBy: none
+		sourceColumn: gini
+
+		annotation SummarizationSetBy = Automatic
+
+	partition scores_modeles = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DossierDonnees & "scores_modeles.parquet"))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

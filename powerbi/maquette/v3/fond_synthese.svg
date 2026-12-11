@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720"><defs><radialGradient id="g-cyan" gradientUnits="userSpaceOnUse" cx="998.4000000000001" cy="374.40000000000003" r="1" gradientTransform="translate(998.4000000000001 374.40000000000003) scale(768.0 640.0) translate(-998.4000000000001 -374.40000000000003)"><stop offset="0" stop-color="#36C5F0" stop-opacity=".10"/><stop offset=".7" stop-color="#36C5F0" stop-opacity="0"/></radialGradient><radialGradient id="g-bleu" gradientUnits="userSpaceOnUse" cx="128.0" cy="756.0" r="1" gradientTransform="translate(128.0 756.0) scale(640.0 512.0) translate(-128.0 -756.0)"><stop offset="0" stop-color="#4C7DFF" stop-opacity=".09"/><stop offset=".7" stop-color="#4C7DFF" stop-opacity="0"/></radialGradient><radialGradient id="g-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#36C5F0" stop-opacity=".12"/><stop offset=".6" stop-color="#36C5F0" stop-opacity="0"/></radialGradient><filter id="f-ombre" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur stdDeviation="30"/></filter><filter id="f-lueur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="12"/></filter><clipPath id="c-strip"><rect x="40" y="132" width="1200" height="190" rx="24"/></clipPath></defs>
+<rect width="1280" height="720" fill="#0B0E13"/><rect width="1280" height="720" fill="url(#g-cyan)"/><rect width="1280" height="720" fill="url(#g-bleu)"/>
+<rect x="50" y="162" width="1180" height="170" rx="14" fill="#000" fill-opacity=".7" filter="url(#f-ombre)"/><rect x="40" y="132" width="1200" height="190" rx="24" fill="rgba(15,19,26,.62)"/><rect x="40.5" y="132.5" width="1199" height="189" rx="23.5" fill="none" stroke="rgba(255,255,255,.08)"/>
+<g clip-path="url(#c-strip)"><circle cx="640.0" cy="200" r="260" fill="url(#g-halo)"/></g>
+<rect x="284.8" y="164" width="1" height="126" fill="rgba(255,255,255,.08)"/>
+<rect x="521.6" y="164" width="1" height="126" fill="rgba(255,255,255,.08)"/>
+<rect x="758.4" y="164" width="1" height="126" fill="rgba(255,255,255,.08)"/>
+<rect x="995.2" y="164" width="1" height="126" fill="rgba(255,255,255,.08)"/>
+<rect x="784.4" y="290" width="184.8" height="3" rx="3" fill="rgba(255,255,255,.08)"/>
+<rect x="1021.2" y="290" width="184.8" height="3" rx="3" fill="rgba(255,255,255,.08)"/>
+<rect x="50" y="368" width="568" height="332" rx="12" fill="#000" fill-opacity=".7" filter="url(#f-ombre)"/><rect x="40" y="338" width="588" height="352" rx="22" fill="rgba(15,19,26,.62)"/><rect x="40.5" y="338.5" width="587" height="351" rx="21.5" fill="none" stroke="rgba(255,255,255,.08)"/>
+<rect x="662" y="368" width="568" height="332" rx="12" fill="#000" fill-opacity=".7" filter="url(#f-ombre)"/><rect x="652" y="338" width="588" height="352" rx="22" fill="rgba(15,19,26,.62)"/><rect x="652.5" y="338.5" width="587" height="351" rx="21.5" fill="none" stroke="rgba(255,255,255,.08)"/>
+<rect x="140" y="493" width="386" height="14" rx="3" fill="#36C5F0" fill-opacity=".6" filter="url(#f-lueur)"/>
+<rect x="802" y="52" width="170" height="40" rx="20" fill="rgba(255,255,255,.05)"/>
+<rect x="988" y="52" width="252" height="40" rx="20" fill="rgba(255,255,255,.05)"/>
+<circle cx="47.5" cy="40.5" r="12.5" fill="#36C5F0" fill-opacity=".14"/><circle cx="47.5" cy="40.5" r="3.5" fill="#36C5F0"/></svg>

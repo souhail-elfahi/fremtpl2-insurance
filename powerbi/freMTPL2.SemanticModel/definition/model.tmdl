@@ -1,0 +1,26 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DossierDonnees", "faits_contrats", "dim_age_conducteur", "dim_age_vehicule", "dim_bonusmalus", "dim_region", "dim_marque", "dim_zone", "qualite_donnees", "scores_modeles"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Mesures
+ref table faits_contrats
+ref table dim_age_conducteur
+ref table dim_age_vehicule
+ref table dim_bonusmalus
+ref table dim_region
+ref table dim_marque
+ref table dim_zone
+ref table qualite_donnees
+ref table scores_modeles
+ref table Hypothese
+

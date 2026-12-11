@@ -1,0 +1,205 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.8.0/schema.json",
+  "name": "titre_gauche",
+  "position": {
+    "x": 72,
+    "y": 370,
+    "z": 9,
+    "height": 105,
+    "width": 524,
+    "tabOrder": 9
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_age_conducteur"
+                    }
+                  },
+                  "Property": "tranche_age"
+                }
+              },
+              "queryRef": "dim_age_conducteur.tranche_age",
+              "nativeQueryRef": "tranche_age",
+              "displayName": "age",
+              "active": true
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Fréquence relative"
+                }
+              },
+              "queryRef": "_Mesures.Fréquence relative",
+              "nativeQueryRef": "Fréquence relative",
+              "displayName": "rel"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vega'"
+                }
+              }
+            },
+            "renderMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'svg'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"$schema\":\"https://vega.github.io/schema/vega/v5.json\",\"width\":524,\"height\":105,\"padding\":0,\"autosize\":\"none\",\"background\":\"transparent\",\"data\":[{\"name\":\"dataset\"},{\"name\":\"cible\",\"source\":\"dataset\",\"transform\":[{\"type\":\"filter\",\"expr\":\"datum.age==''18-25''\"}]}],\"marks\":[{\"type\":\"text\",\"from\":{\"data\":\"cible\"},\"encode\":{\"update\":{\"x\":{\"value\":0},\"y\":{\"value\":13},\"fill\":{\"value\":\"#36C5F0\"},\"font\":{\"value\":\"Inter Medium, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":11.52},\"fontWeight\":{\"value\":\"normal\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"},\"fillOpacity\":{\"value\":1},\"text\":{\"value\":\"ÂGE DU CONDUCTEUR\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"cible\"},\"encode\":{\"update\":{\"x\":{\"value\":0},\"y\":{\"value\":60},\"fill\":{\"value\":\"#EEF2F7\"},\"font\":{\"value\":\"Sora SemiBold, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":30},\"fontWeight\":{\"value\":\"normal\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"},\"fillOpacity\":{\"value\":1},\"text\":{\"signal\":\"(data(''cible'')[0].rel>=1.05?''Les 18-25 ans sinistrent ''+(floor(round((data(''cible'')[0].rel)*10)/10)+'',''+(round((data(''cible'')[0].rel)*10)%10)):''Les 18-25 ans sinistrent'')\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"cible\"},\"encode\":{\"update\":{\"x\":{\"value\":0},\"y\":{\"value\":96},\"fill\":{\"value\":\"#EEF2F7\"},\"font\":{\"value\":\"Sora SemiBold, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":30},\"fontWeight\":{\"value\":\"normal\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"},\"fillOpacity\":{\"value\":1},\"text\":{\"signal\":\"(data(''cible'')[0].rel>=1.05?''fois plus que la moyenne.'':''autant que la moyenne.'')\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"cible\"},\"encode\":{\"update\":{\"x\":{\"value\":524},\"y\":{\"value\":13},\"fill\":{\"value\":\"#6B7588\"},\"font\":{\"value\":\"Inter, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":10.5},\"fontWeight\":{\"value\":\"normal\"},\"align\":{\"value\":\"right\"},\"baseline\":{\"value\":\"alphabetic\"},\"fillOpacity\":{\"value\":1},\"text\":{\"value\":\"Fréquence : montants sans objet\"}}}}]}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

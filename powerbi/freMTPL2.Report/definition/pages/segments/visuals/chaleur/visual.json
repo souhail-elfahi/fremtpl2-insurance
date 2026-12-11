@@ -1,0 +1,221 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.8.0/schema.json",
+  "name": "chaleur",
+  "position": {
+    "x": 72,
+    "y": 489,
+    "z": 11,
+    "height": 166,
+    "width": 524,
+    "tabOrder": 11
+  },
+  "visual": {
+    "visualType": "deneb7E15AEF80B9E4D4F8E12924291ECE89A",
+    "query": {
+      "queryState": {
+        "dataset": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_bonusmalus"
+                    }
+                  },
+                  "Property": "tranche_bonusmalus"
+                }
+              },
+              "queryRef": "dim_bonusmalus.tranche_bonusmalus",
+              "nativeQueryRef": "tranche_bonusmalus",
+              "displayName": "r",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_age_conducteur"
+                    }
+                  },
+                  "Property": "tranche_age"
+                }
+              },
+              "queryRef": "dim_age_conducteur.tranche_age",
+              "nativeQueryRef": "tranche_age",
+              "displayName": "c",
+              "active": true
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Mesures"
+                    }
+                  },
+                  "Property": "Fréquence"
+                }
+              },
+              "queryRef": "_Mesures.Fréquence",
+              "nativeQueryRef": "Fréquence",
+              "displayName": "v"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "vega": [
+        {
+          "properties": {
+            "provider": {
+              "expr": {
+                "Literal": {
+                  "Value": "'vega'"
+                }
+              }
+            },
+            "renderMode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'svg'"
+                }
+              }
+            },
+            "jsonSpec": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{\"$schema\":\"https://vega.github.io/schema/vega/v5.json\",\"width\":524,\"height\":166,\"padding\":0,\"autosize\":\"none\",\"background\":\"transparent\",\"data\":[{\"name\":\"dataset\",\"transform\":[{\"type\":\"extent\",\"field\":\"v\",\"signal\":\"ext\"}]}],\"marks\":[{\"type\":\"rect\",\"from\":{\"data\":\"dataset\"},\"encode\":{\"update\":{\"x\":{\"scale\":\"x\",\"field\":\"c\"},\"y\":{\"scale\":\"y\",\"field\":\"r\"},\"width\":{\"scale\":\"x\",\"band\":1},\"height\":{\"scale\":\"y\",\"band\":1},\"cornerRadius\":{\"value\":5},\"fill\":{\"scale\":\"couleur\",\"field\":\"v\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"dataset\"},\"encode\":{\"update\":{\"x\":{\"scale\":\"x\",\"field\":\"c\",\"band\":0.5},\"y\":{\"scale\":\"y\",\"field\":\"r\",\"band\":0.5},\"baseline\":{\"value\":\"middle\"},\"align\":{\"value\":\"center\"},\"text\":{\"signal\":\"((floor(round(((datum.v)*100)*10)/10)+'',''+(round(((datum.v)*100)*10)%10))+'' %'')\"},\"font\":{\"value\":\"Inter Medium, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":13},\"fill\":[{\"test\":\"datum.v>0.55*ext[1]\",\"value\":\"#0B0E13\"},{\"value\":\"#EEF2F7\"}]}}},{\"type\":\"text\",\"from\":{\"data\":\"dataset\"},\"encode\":{\"update\":{\"x\":{\"scale\":\"x\",\"field\":\"c\",\"band\":0.5},\"y\":{\"value\":6},\"baseline\":{\"value\":\"middle\"},\"align\":{\"value\":\"center\"},\"text\":{\"signal\":\"datum.c\"},\"font\":{\"value\":\"Inter Medium, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":11.52},\"fill\":{\"value\":\"#6B7588\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"dataset\"},\"encode\":{\"update\":{\"x\":{\"value\":0},\"y\":{\"scale\":\"y\",\"field\":\"r\",\"band\":0.5},\"baseline\":{\"value\":\"middle\"},\"align\":{\"value\":\"left\"},\"text\":{\"signal\":\"datum.r\"},\"font\":{\"value\":\"Inter, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":13},\"fill\":{\"value\":\"#A3ADBD\"}}}},{\"type\":\"text\",\"from\":{\"data\":\"dataset\"},\"encode\":{\"update\":{\"x\":{\"value\":0},\"y\":{\"value\":163},\"fill\":{\"value\":\"#6B7588\"},\"font\":{\"value\":\"Inter, Segoe UI, sans-serif\"},\"fontSize\":{\"value\":10.5},\"fontWeight\":{\"value\":\"normal\"},\"align\":{\"value\":\"left\"},\"baseline\":{\"value\":\"alphabetic\"},\"fillOpacity\":{\"value\":1},\"text\":{\"value\":\"Montants : sans objet\"}}}}],\"scales\":[{\"name\":\"x\",\"type\":\"band\",\"domain\":[\"18-25\",\"26-35\",\"36-50\",\"51-65\",\"66+\"],\"range\":[64,524],\"paddingInner\":0.043478260869565216},{\"name\":\"y\",\"type\":\"band\",\"domain\":[\"50\",\"51-75\",\"76-100\",\">100\"],\"range\":[18,146],\"paddingInner\":0.12},{\"name\":\"couleur\",\"type\":\"linear\",\"domain\":[0,{\"signal\":\"ext[1]\"}],\"range\":[\"#161D27\",\"#36C5F0\"],\"interpolate\":\"rgb\",\"clamp\":true}]}'"
+                }
+              }
+            },
+            "jsonConfig": {
+              "expr": {
+                "Literal": {
+                  "Value": "'{}'"
+                }
+              }
+            },
+            "enableTooltips": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "enableContextMenu": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

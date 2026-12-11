@@ -1,0 +1,208 @@
+/// Une ligne par contrat (678 013). Les clés de tranche sont masquées : on filtre par les dimensions.
+table faits_contrats
+	lineageTag: 5d5c7c92-6019-49f0-a477-8e7a3c2410a5
+
+	/// Identifiant du contrat
+	column IDpol
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 14f4e58d-6e5e-4664-894d-a9eb70556ca0
+		summarizeBy: none
+		sourceColumn: IDpol
+
+		annotation SummarizationSetBy = Automatic
+
+	/// train ou test (découpage par profil, graine 42)
+	column jeu
+		dataType: string
+		lineageTag: 40abda52-6405-4db9-bb29-53cbc99247c3
+		summarizeBy: none
+		sourceColumn: jeu
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Exposition brute, en années
+	column exposition
+		dataType: double
+		isHidden
+		formatString: #,0.000
+		lineageTag: 209004f2-4c57-4481-8f65-da8c976b0b8b
+		summarizeBy: sum
+		sourceColumn: exposition
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Exposition plafonnée à 1 an
+	column exposition_plafonnee
+		dataType: double
+		isHidden
+		formatString: #,0.000
+		lineageTag: f9d0b172-3f58-4c92-a19e-6fed4f764ceb
+		summarizeBy: sum
+		sourceColumn: exposition_plafonnee
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Vrai si l'exposition brute dépassait 1
+	column exposition_plafonnee_signal
+		dataType: boolean
+		isHidden
+		lineageTag: 5017adaf-fc64-439d-a44a-38b417fe1c28
+		summarizeBy: none
+		sourceColumn: exposition_plafonnee_signal
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sinistres déclarés (ClaimNb)
+	column sinistres
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 95f2241b-13ae-4143-87e2-01ee2ce07b73
+		summarizeBy: sum
+		sourceColumn: sinistres
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sinistres avec un montant
+	column sinistres_chiffres
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 23a9d2dc-0831-49d0-8c7f-11eada44362e
+		summarizeBy: sum
+		sourceColumn: sinistres_chiffres
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sinistres déclarés sans montant
+	column sinistres_sans_montant
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: ab5cd105-ba6a-42f6-a37c-4603ca10b269
+		summarizeBy: sum
+		sourceColumn: sinistres_sans_montant
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Montant total du contrat ; vide = contrat sinistré sans montant (coût inconnu)
+	column montant
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: f05201c0-1aec-4eca-bbce-d0127dc3e8eb
+		summarizeBy: sum
+		sourceColumn: montant
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Montant du contrat écrêté au p99 de tous les montants (total_amount_capped du mart) ; base des mesures « plafonnées »
+	column montant_ecrete
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 0cb9f18e-43fe-413e-bcb3-1a587fe23cba
+		summarizeBy: sum
+		sourceColumn: montant_ecrete
+
+		annotation SummarizationSetBy = Automatic
+
+	column tranche_age
+		dataType: string
+		isHidden
+		lineageTag: 7ef63109-fdbd-4051-aa81-097798a79fa5
+		summarizeBy: none
+		sourceColumn: tranche_age
+
+		annotation SummarizationSetBy = Automatic
+
+	column tranche_age_vehicule
+		dataType: string
+		isHidden
+		lineageTag: 63013d87-5171-42f6-b964-6a5ad837d25d
+		summarizeBy: none
+		sourceColumn: tranche_age_vehicule
+
+		annotation SummarizationSetBy = Automatic
+
+	column tranche_bonusmalus
+		dataType: string
+		isHidden
+		lineageTag: f00eb982-c39d-479c-8c9b-0e755a792f43
+		summarizeBy: none
+		sourceColumn: tranche_bonusmalus
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		isHidden
+		lineageTag: 6b884048-8d3d-4ebb-82fa-a91153231f33
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column marque
+		dataType: string
+		isHidden
+		lineageTag: 419f10d4-8c19-476a-bc87-75548faa6a6a
+		summarizeBy: none
+		sourceColumn: marque
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone
+		dataType: string
+		isHidden
+		lineageTag: b3214197-a130-4f6f-986a-192430f995dc
+		summarizeBy: none
+		sourceColumn: zone
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Prime pure GLM par année d'exposition (test seulement)
+	column prime_glm
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: e5503234-d328-4154-b76f-e6d6d22e9230
+		summarizeBy: none
+		sourceColumn: prime_glm
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Prime pure LightGBM Tweedie par année (test seulement)
+	column prime_lgbm_tweedie
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: c212260e-564d-4333-b919-214262832b52
+		summarizeBy: none
+		sourceColumn: prime_lgbm_tweedie
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Prime pure LightGBM Poisson x Gamma par année (test seulement)
+	column prime_lgbm_poisson
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 217df98f-b6dc-4b12-8438-421d71fd75c8
+		summarizeBy: none
+		sourceColumn: prime_lgbm_poisson
+
+		annotation SummarizationSetBy = Automatic
+
+	partition faits_contrats = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DossierDonnees & "faits_contrats.parquet"))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

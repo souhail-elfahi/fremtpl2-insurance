@@ -1,0 +1,24 @@
+relationship 210dcde2-7fd8-4b04-8dfd-3d3526d7cd61
+	fromColumn: faits_contrats.tranche_age
+	toColumn: dim_age_conducteur.tranche_age
+
+relationship 6abc2811-ad8b-478c-a07b-d356ecb2c366
+	fromColumn: faits_contrats.tranche_age_vehicule
+	toColumn: dim_age_vehicule.tranche_age_vehicule
+
+relationship c7dbeaca-3dc7-42a9-beb6-2a0a87874c00
+	fromColumn: faits_contrats.tranche_bonusmalus
+	toColumn: dim_bonusmalus.tranche_bonusmalus
+
+relationship b7684cb8-f041-4e5b-8367-82477f809f71
+	fromColumn: faits_contrats.region
+	toColumn: dim_region.region
+
+relationship 04537ee2-cf6f-4c5c-8bd8-9ccbb4b2358c
+	fromColumn: faits_contrats.marque
+	toColumn: dim_marque.marque
+
+relationship 54534828-b6b0-4623-b2a4-baa8f7a4ca35
+	fromColumn: faits_contrats.zone
+	toColumn: dim_zone.zone
+

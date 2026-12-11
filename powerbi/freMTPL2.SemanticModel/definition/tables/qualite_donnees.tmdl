@@ -1,0 +1,39 @@
+/// Constats du registre de décisions, recalculés par export.py
+table qualite_donnees
+	lineageTag: 889a9769-fd4b-42d3-aa3e-f08bc199acbb
+
+	column sujet
+		dataType: string
+		lineageTag: e3faefb8-489b-4a2f-ad07-ba515ad67967
+		summarizeBy: none
+		sourceColumn: sujet
+
+		annotation SummarizationSetBy = Automatic
+
+	column mesure
+		dataType: string
+		lineageTag: 677020c1-afe3-4b5d-9cb0-9aa99dbcd191
+		summarizeBy: none
+		sourceColumn: mesure
+
+		annotation SummarizationSetBy = Automatic
+
+	column valeur
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 6e41194d-8711-493f-938c-084b59e5c23d
+		summarizeBy: none
+		sourceColumn: valeur
+
+		annotation SummarizationSetBy = Automatic
+
+	partition qualite_donnees = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DossierDonnees & "qualite_donnees.parquet"))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

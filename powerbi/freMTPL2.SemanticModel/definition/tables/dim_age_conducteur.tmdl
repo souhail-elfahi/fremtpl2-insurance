@@ -1,0 +1,33 @@
+/// Dimension : âge du conducteur
+table dim_age_conducteur
+	lineageTag: deba962d-43b1-412e-a734-bef40f377409
+
+	column tranche_age
+		dataType: string
+		lineageTag: 04ceeb1e-ce6f-4471-8294-fa3859e99c70
+		summarizeBy: none
+		sourceColumn: tranche_age
+		sortByColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b2d1d2e0-856f-42e9-aa07-289f7bd7960c
+		summarizeBy: none
+		sourceColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_age_conducteur = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DossierDonnees & "dim_age_conducteur.parquet"))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

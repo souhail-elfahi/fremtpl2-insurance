@@ -82,3 +82,34 @@ Prédit / observé GLM = DIVIDE ( [Prime prédite GLM], [Prime observée test (a
 Prédit / observé LightGBM Tweedie = DIVIDE ( [Prime prédite LightGBM Tweedie], [Prime observée test (au hasard)] )
 
 Prédit / observé LightGBM Poisson = DIVIDE ( [Prime prédite LightGBM Poisson], [Prime observée test (au hasard)] )
+
+
+// ---------- Montants plafonnés : la même définition que le site (site/export.py) ----------
+// Montants écrêtés au p99 de TOUS les montants (colonne montant_ecrete = total_amount_capped du mart) ; l'excédent est remis
+// à parts égales sur chaque sinistre chiffré (charge de mutualisation), constante du portefeuille.
+Charge de mutualisation =
+    DIVIDE (
+        CALCULATE ( SUM ( faits_contrats[montant] ) - SUM ( faits_contrats[montant_ecrete] ), REMOVEFILTERS () ),
+        CALCULATE ( SUM ( faits_contrats[sinistres_chiffres] ), REMOVEFILTERS () )
+    )
+
+Coût plafonné = SUM ( faits_contrats[montant_ecrete] ) + [Charge de mutualisation] * [Sinistres chiffrés]
+
+Prime pure A plafonnée = DIVIDE ( [Coût plafonné], [Exposition] )
+
+Prime pure B plafonnée = [Fréquence] * DIVIDE ( [Coût plafonné], [Sinistres chiffrés] )
+
+// Sur le portefeuille entier, plafonné ou non : 167,18 (A) et 228,23 (B). Par segment, elles diffèrent : véhicules neufs, A = 172,73.
+
+// ---------- Interaction A | B, scores des modèles, qualité ----------
+Hypothèse active = SELECTEDVALUE ( Hypothese[Hypothese], "" )
+
+Gini = MAX ( scores_modeles[gini] )
+Gini GLM = CALCULATE ( MAX ( scores_modeles[gini] ), scores_modeles[modele] = "GLM" )
+Gini LightGBM Tweedie = CALCULATE ( MAX ( scores_modeles[gini] ), scores_modeles[modele] = "LightGBM Tweedie" )
+Gini LightGBM Poisson = CALCULATE ( MAX ( scores_modeles[gini] ), scores_modeles[modele] = "LightGBM Poisson x Gamma" )
+
+Lignes de sinistres orphelines =
+    CALCULATE ( SUM ( qualite_donnees[valeur] ), qualite_donnees[sujet] = "Sinistres orphelins", qualite_donnees[mesure] = "lignes de sinistres" )
+
+// Fréquence relative : REMOVEFILTERS () et non ALL ( faits_contrats ), sinon un segment sur une dimension (zone...) la fausse.
