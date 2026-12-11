@@ -1,0 +1,33 @@
+/// Dimension : âge du véhicule
+table dim_age_vehicule
+	lineageTag: 38a9dbc7-b0a3-4c8d-a8bd-e12534466470
+
+	column tranche_age_vehicule
+		dataType: string
+		lineageTag: 006e5dfb-9925-4c50-9f2e-5942ba71becb
+		summarizeBy: none
+		sourceColumn: tranche_age_vehicule
+		sortByColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8946e75b-bece-4bd0-9902-569a273c374e
+		summarizeBy: none
+		sourceColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_age_vehicule = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DossierDonnees & "dim_age_vehicule.parquet"))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

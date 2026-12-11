@@ -1,0 +1,33 @@
+/// Dimension : région
+table dim_region
+	lineageTag: 07c26abb-75a9-47c0-9592-a12802b00e33
+
+	column region
+		dataType: string
+		lineageTag: f29fb8b2-b508-4b61-9116-fce72769dc7f
+		summarizeBy: none
+		sourceColumn: region
+		sortByColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b6868a90-1d26-485f-9503-22ea027ead79
+		summarizeBy: none
+		sourceColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_region = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DossierDonnees & "dim_region.parquet"))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

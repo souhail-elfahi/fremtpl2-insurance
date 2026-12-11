@@ -1,0 +1,33 @@
+/// Dimension : marque
+table dim_marque
+	lineageTag: 715bb7dc-e137-440c-8edf-e8fa45912cd7
+
+	column marque
+		dataType: string
+		lineageTag: 9fc71225-0d03-48f8-9e1c-dea61959994b
+		summarizeBy: none
+		sourceColumn: marque
+		sortByColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 75b2d560-f48d-4600-a464-de956f6e28a6
+		summarizeBy: none
+		sourceColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_marque = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DossierDonnees & "dim_marque.parquet"))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
