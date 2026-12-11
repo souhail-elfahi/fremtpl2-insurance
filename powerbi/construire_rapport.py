@@ -31,9 +31,10 @@ def kpis(p, defs):
 # 1. SYNTHÈSE
 # =====================================================================================================================
 def synthese():
-    p = page("synthese", "Synthèse", [(802, 222), (1040, 200)], halo=2, lueur=(0, 394), jauges=(3, 4))
-    etiq = rail_zone(p) + [(1054, 77, "HYPOTHÈSE")]
-    p.tuiles_hypothese("choix_hypothese", 1140, 55, 96)
+    p = page("synthese", "Synthèse", [(802, 170), (988, 252)], halo=2, lueur=(0, 394), jauges=(3, 4))
+    # rails resserrés : la liste de zone tient dans 104 px ; les deux tuiles A et B ont 146 px (une tuile ~54 px + marges)
+    etiq = rail_zone(p, 802, 170) + [(1002, 77, "HYPOTHÈSE")]
+    p.tuiles_hypothese("choix_hypothese", 1090, 55, 146)
     titre = f"(abs(datum.part-0.25)<0.03?'Un sinistre sur quatre n\\'a pas de montant.':{e_pct('datum.part')}+' des sinistres n\\'ont pas de montant.')"
     sous = f"'Prime pure par contrat, montants bruts : '+{e_int('datum.pa')}+' si les manquants valent 0 (A), '+{e_int('datum.pb')}+' s\\'ils coûtent comme les autres (B).'"
     entete(p, "SYNTHÈSE · FREMTPL2", titre, sous, [mesure("Part des sinistres sans montant", "part"), mesure("Prime pure A", "pa"), mesure("Prime pure B", "pb")], etiq)
@@ -93,8 +94,8 @@ def segments():
     haut = {"name": "haut", "source": "dataset", "transform": [{"type": "joinaggregate", "fields": ["pb"], "ops": ["max"], "as": ["mx"]}, {"type": "filter", "expr": "datum.pb==datum.mx"}]}
     titre_carte(p, "titre_droite", 1, "PRIME PURE PAR ÂGE", "Le coût se concentre", "=data('haut').length>0?'chez les '+data('haut')[0].k+' ans.':''",
                 [colonne("dim_age_conducteur", "tranche_age", "k"), mesure("Prime pure A plafonnée", "pa"), mesure("Prime pure B plafonnée", "pb")],
-                [{"name": "dataset"}, haut], droite=("HYPOTHÈSE", 420), mention_txt=M_PLAFONNE)
-    p.tuiles_hypothese("choix_hypothese", 1112, 368, 96, 30)
+                [{"name": "dataset"}, haut], droite=("HYPOTHÈSE", 376), mention_txt=M_PLAFONNE)
+    p.tuiles_hypothese("choix_hypothese", 1068, 368, 140, 30)
     h = mesure("Hypothèse active", "h")
     dumbbell(p, "dumbbell", 1, [colonne("dim_age_conducteur", "tranche_age", "k"), mesure("Prime pure A plafonnée", "pa"), mesure("Prime pure B plafonnée", "pb"), h],
              "datum.k+' ans'", "datum.k=='18-25'", M_PLAFONNE, h=190, pas=30, att_a="datum.h=='B'?0.28:1", att_b="datum.h=='A'?0.28:1")

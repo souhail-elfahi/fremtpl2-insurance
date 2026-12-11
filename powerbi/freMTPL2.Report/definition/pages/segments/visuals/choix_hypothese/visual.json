@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.8.0/schema.json",
   "name": "choix_hypothese",
   "position": {
-    "x": 1112,
+    "x": 1068,
     "y": 368,
     "z": 13,
     "height": 30,
-    "width": 96,
+    "width": 140,
     "tabOrder": 13
   },
   "visual": {
