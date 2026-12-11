@@ -1,0 +1,6 @@
+/// Dossier des fichiers Parquet écrits par powerbi/export.py (chemin absolu, à adapter sur une autre machine)
+expression DossierDonnees = "C:\Users\souha\projects\fremtpl2-insurance\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e42f3072-ae5f-4dca-a31a-131d960c2caf
+
+	annotation PBI_ResultType = Text
+

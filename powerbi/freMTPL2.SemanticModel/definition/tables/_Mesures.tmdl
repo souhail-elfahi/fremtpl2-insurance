@@ -1,0 +1,233 @@
+/// Table de mesures : toutes les mesures du rapport, rangées par dossier
+table _Mesures
+	lineageTag: 45578e34-0cfd-4983-9c51-939630f68b5d
+
+	/// Nombre de contrats
+	measure Contrats = COUNTROWS ( faits_contrats )
+		formatString: #,0
+		displayFolder: 1. Volumes
+		lineageTag: bf5aa0df-a42c-429e-ad4b-7d810280ad32
+
+	/// Années d'exposition, plafonnées à 1 par contrat
+	measure Exposition = SUM ( faits_contrats[exposition_plafonnee] )
+		formatString: #,0
+		displayFolder: 1. Volumes
+		lineageTag: e3cfb7e1-c1be-4596-bd7b-56cca2c928df
+
+	/// Sinistres déclarés
+	measure Sinistres = SUM ( faits_contrats[sinistres] )
+		formatString: #,0
+		displayFolder: 1. Volumes
+		lineageTag: aa1d32dc-526b-4774-914c-511b6450119e
+
+	/// Sinistres avec un montant
+	measure 'Sinistres chiffrés' = SUM ( faits_contrats[sinistres_chiffres] )
+		formatString: #,0
+		displayFolder: 1. Volumes
+		lineageTag: f231a924-7742-4040-a0c4-086856d9ab9a
+
+	/// Sinistres déclarés sans montant
+	measure 'Sinistres sans montant' = SUM ( faits_contrats[sinistres_sans_montant] )
+		formatString: #,0
+		displayFolder: 1. Volumes
+		lineageTag: 5c372bec-8945-4073-b591-302bb7e9ef9c
+
+	/// Somme des montants connus. Un montant vide (coût inconnu) est ignoré, pas compté comme 0
+	measure 'Montant observé' = SUM ( faits_contrats[montant] )
+		formatString: #,0
+		displayFolder: 1. Volumes
+		lineageTag: 017fe7d5-c2bc-409e-a8b1-5bec22fc1acc
+
+	/// Sinistres par année d'exposition
+	measure Fréquence = DIVIDE ( [Sinistres], [Exposition] )
+		formatString: 0.0000
+		displayFolder: 2. Indicateurs
+		lineageTag: 3a54aab8-7047-4e46-b2f1-84a32ae6e48e
+
+	/// Montant moyen d'un sinistre chiffré
+	measure 'Coût moyen' = DIVIDE ( [Montant observé], [Sinistres chiffrés] )
+		formatString: #,0
+		displayFolder: 2. Indicateurs
+		lineageTag: ea362c80-37f2-47d4-be00-33321bbe6ed8
+
+	/// Hypothèse A : les sinistres sans montant coûtent 0. C'est un plancher
+	measure 'Prime pure A' = DIVIDE ( [Montant observé], [Exposition] )
+		formatString: #,0.00
+		displayFolder: 2. Indicateurs
+		lineageTag: 555d6309-0f35-4ff0-8a15-a3f0b14efc90
+
+	/// Hypothèse B : les sinistres sans montant coûtent comme les autres (non démontrée)
+	measure 'Prime pure B' = [Fréquence] * [Coût moyen]
+		formatString: #,0.00
+		displayFolder: 2. Indicateurs
+		lineageTag: 5e7da4d3-6c7c-4a25-8961-e81a62893e04
+
+	/// Incertitude due aux montants manquants, pas un aléa statistique
+	measure 'Écart B - A' = [Prime pure B] - [Prime pure A]
+		formatString: #,0.00
+		displayFolder: 2. Indicateurs
+		lineageTag: fe56fee2-fbe3-455c-98eb-0bf7b0913679
+
+	/// Fréquence du segment rapportée à celle du portefeuille entier
+	measure 'Fréquence relative' = DIVIDE ( [Fréquence], CALCULATE ( [Fréquence], REMOVEFILTERS () ) )
+		formatString: 0.00
+		displayFolder: 2. Indicateurs
+		lineageTag: e1551478-a0e4-409a-8759-4de2554d0014
+
+	measure 'Part des sinistres sans montant' = DIVIDE ( [Sinistres sans montant], [Sinistres] )
+		formatString: 0.0%
+		displayFolder: 3. Qualité
+		lineageTag: e2773216-f0a7-4ff9-b646-465af2535468
+
+	measure 'Part des sinistres chiffrés' = DIVIDE ( [Sinistres chiffrés], [Sinistres] )
+		formatString: 0.0%
+		displayFolder: 3. Qualité
+		lineageTag: e941670f-0873-4305-ad03-7e454e20ce62
+
+	measure 'Part des contrats sinistrés sans montant' =
+			VAR sinistres_ = FILTER ( faits_contrats, faits_contrats[sinistres] > 0 )
+			RETURN
+			    DIVIDE (
+			        COUNTROWS ( FILTER ( sinistres_, ISBLANK ( faits_contrats[montant] ) ) ),
+			        COUNTROWS ( sinistres_ )
+			    )
+		formatString: 0.0%
+		displayFolder: 3. Qualité
+		lineageTag: 6eef8d93-018a-4f83-8f4b-986c3e304221
+
+	measure 'Contrats à exposition plafonnée' = CALCULATE ( [Contrats], faits_contrats[exposition_plafonnee_signal] = TRUE () )
+		formatString: #,0
+		displayFolder: 3. Qualité
+		lineageTag: 0cb5d0ce-d456-4659-a59e-8351deb92028
+
+	measure 'Exposition test' = CALCULATE ( [Exposition], faits_contrats[jeu] = "test" )
+		formatString: #,0
+		displayFolder: 4. Modèles (test)
+		lineageTag: 453f8373-b391-4d60-a5e1-47a78568e20e
+
+	/// Prime observée sur le test, hypothèse B : la référence des modèles
+	measure 'Prime observée test' = CALCULATE ( [Prime pure B], faits_contrats[jeu] = "test" )
+		formatString: #,0.00
+		displayFolder: 4. Modèles (test)
+		lineageTag: 8e06c8b8-7fd7-4961-9117-492159386a8e
+
+	/// Moyenne pondérée par l'exposition, comme dans reports/
+	measure 'Prime prédite GLM' =
+			DIVIDE (
+			    SUMX ( FILTER ( faits_contrats, faits_contrats[jeu] = "test" ), faits_contrats[prime_glm] * faits_contrats[exposition_plafonnee] ),
+			    [Exposition test]
+			)
+		formatString: #,0.00
+		displayFolder: 4. Modèles (test)
+		lineageTag: 23285157-c0c3-440d-a654-4ea16c186755
+
+	measure 'Prédit / observé GLM' = DIVIDE ( [Prime prédite GLM], [Prime observée test] )
+		formatString: 0.000
+		displayFolder: 4. Modèles (test)
+		lineageTag: 5934efa2-d0b7-4a37-bb00-dbaf2e8bfd23
+
+	/// Moyenne pondérée par l'exposition, comme dans reports/
+	measure 'Prime prédite LightGBM Tweedie' =
+			DIVIDE (
+			    SUMX ( FILTER ( faits_contrats, faits_contrats[jeu] = "test" ), faits_contrats[prime_lgbm_tweedie] * faits_contrats[exposition_plafonnee] ),
+			    [Exposition test]
+			)
+		formatString: #,0.00
+		displayFolder: 4. Modèles (test)
+		lineageTag: 38ea9f7b-b64e-464f-afaa-3088601dd7fa
+
+	measure 'Prédit / observé LightGBM Tweedie' = DIVIDE ( [Prime prédite LightGBM Tweedie], [Prime observée test] )
+		formatString: 0.000
+		displayFolder: 4. Modèles (test)
+		lineageTag: fc561ad2-f80b-44b7-b16f-d00c118bfb59
+
+	/// Moyenne pondérée par l'exposition, comme dans reports/
+	measure 'Prime prédite LightGBM Poisson' =
+			DIVIDE (
+			    SUMX ( FILTER ( faits_contrats, faits_contrats[jeu] = "test" ), faits_contrats[prime_lgbm_poisson] * faits_contrats[exposition_plafonnee] ),
+			    [Exposition test]
+			)
+		formatString: #,0.00
+		displayFolder: 4. Modèles (test)
+		lineageTag: d79fda9e-d5b9-4501-9a34-a20f17a19812
+
+	measure 'Prédit / observé LightGBM Poisson' = DIVIDE ( [Prime prédite LightGBM Poisson], [Prime observée test] )
+		formatString: 0.000
+		displayFolder: 4. Modèles (test)
+		lineageTag: 8ca547b2-2903-4e79-96ca-ba75807138f6
+
+	/// Excédent au-delà du p99, réparti à parts égales par sinistre chiffré, sur tout le portefeuille (692,93). Ignore les filtres : c'est une constante, comme sur le site
+	measure 'Charge de mutualisation' =
+			DIVIDE (
+			    CALCULATE ( SUM ( faits_contrats[montant] ) - SUM ( faits_contrats[montant_ecrete] ), REMOVEFILTERS () ),
+			    CALCULATE ( SUM ( faits_contrats[sinistres_chiffres] ), REMOVEFILTERS () )
+			)
+		formatString: #,0.00
+		displayFolder: 5. Montants plafonnés (comme le site)
+		lineageTag: 8eac8fa4-9bed-48de-9589-6e1691e4b812
+
+	/// Montants écrêtés au p99 + part de l'excédent : la même définition que les cases du site
+	measure 'Coût plafonné' = SUM ( faits_contrats[montant_ecrete] ) + [Charge de mutualisation] * [Sinistres chiffrés]
+		formatString: #,0
+		displayFolder: 5. Montants plafonnés (comme le site)
+		lineageTag: deccd231-a04f-43c5-b006-df8e3d37ff51
+
+	/// Hypothèse A, montants plafonnés comme sur le site. Sur le portefeuille entier : 167,18, comme la prime pure A brute
+	measure 'Prime pure A plafonnée' = DIVIDE ( [Coût plafonné], [Exposition] )
+		formatString: #,0.00
+		displayFolder: 5. Montants plafonnés (comme le site)
+		lineageTag: 3ae237f3-d70a-4966-bac5-7227370ec68d
+
+	/// Hypothèse B, montants plafonnés comme sur le site. Sur le portefeuille entier : 228,23, comme la prime pure B brute
+	measure 'Prime pure B plafonnée' = [Fréquence] * DIVIDE ( [Coût plafonné], [Sinistres chiffrés] )
+		formatString: #,0.00
+		displayFolder: 5. Montants plafonnés (comme le site)
+		lineageTag: 0a68058f-338d-48bd-a7dd-4e08dc28fe93
+
+	/// « A » ou « B » si une seule hypothèse est choisie, vide sinon (vue neutre). Pilote l'atténuation des visuels A / B
+	measure 'Hypothèse active' = SELECTEDVALUE ( Hypothese[Hypothese], "" )
+		displayFolder: 7. Interaction
+		lineageTag: a1bf53b1-3b44-4998-b79e-c7e37ed669c7
+
+	/// Sur le jeu de test entier, montants observés (manquants à 0) ; ne dépend pas des filtres
+	measure 'Gini GLM' = CALCULATE ( MAX ( scores_modeles[gini] ), scores_modeles[modele] = "GLM" )
+		formatString: 0.000
+		displayFolder: 6. Scores des modèles
+		lineageTag: 8999db11-54dd-4993-82fb-c92308e42c8c
+
+	measure 'Gini LightGBM Tweedie' = CALCULATE ( MAX ( scores_modeles[gini] ), scores_modeles[modele] = "LightGBM Tweedie" )
+		formatString: 0.000
+		displayFolder: 6. Scores des modèles
+		lineageTag: 03315885-a937-4e20-8cd0-993a70ab5b4e
+
+	measure 'Gini LightGBM Poisson' = CALCULATE ( MAX ( scores_modeles[gini] ), scores_modeles[modele] = "LightGBM Poisson x Gamma" )
+		formatString: 0.000
+		displayFolder: 6. Scores des modèles
+		lineageTag: 562f4161-6e9c-43a7-b680-dee4e0dd925c
+
+	measure 'Lignes de sinistres orphelines' = CALCULATE ( SUM ( qualite_donnees[valeur] ), qualite_donnees[sujet] = "Sinistres orphelins", qualite_donnees[mesure] = "lignes de sinistres" )
+		formatString: #,0
+		displayFolder: 3. Qualité
+		lineageTag: c3188e68-6cdc-48ed-ac13-a734d838512c
+
+	/// Gini du modèle de la ligne (graphique des scores) ; vide hors de la table scores_modeles
+	measure Gini = MAX ( scores_modeles[gini] )
+		formatString: 0.000
+		displayFolder: 6. Scores des modèles
+		lineageTag: 2d9d4f56-1548-449b-96cd-7e73530e021a
+
+	column Valeur
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f283ba06-8f64-4d41-b88d-79790348752b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Valeur]
+
+	partition _Mesures = calculated
+		mode: import
+		source = ROW ( "Valeur", 0 )
+
+	annotation PBI_Id = 407c73a43305465ea0271cc564d124c0
+

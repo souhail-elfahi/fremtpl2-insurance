@@ -1,0 +1,33 @@
+/// Dimension : bonusmalus
+table dim_bonusmalus
+	lineageTag: 86449504-3372-480f-b3b6-746e163befd6
+
+	column tranche_bonusmalus
+		dataType: string
+		lineageTag: df9a4e2b-58ac-41f8-b3a1-9ab3cc96bde3
+		summarizeBy: none
+		sourceColumn: tranche_bonusmalus
+		sortByColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 336267e0-5b3d-41ca-bd39-98c738c1344f
+		summarizeBy: none
+		sourceColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_bonusmalus = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DossierDonnees & "dim_bonusmalus.parquet"))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

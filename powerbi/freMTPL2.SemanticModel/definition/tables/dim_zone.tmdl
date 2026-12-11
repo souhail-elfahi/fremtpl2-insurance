@@ -1,0 +1,33 @@
+/// Dimension : zone
+table dim_zone
+	lineageTag: 6ccc111e-925b-433b-b6d2-03f051b4eedc
+
+	column zone
+		dataType: string
+		lineageTag: adfe62c0-728a-4844-9538-be35e9263538
+		summarizeBy: none
+		sourceColumn: zone
+		sortByColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6c57a366-648c-4857-9578-558255baf842
+		summarizeBy: none
+		sourceColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_zone = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DossierDonnees & "dim_zone.parquet"))
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

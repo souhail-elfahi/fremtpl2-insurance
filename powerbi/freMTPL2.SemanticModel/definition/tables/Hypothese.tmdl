@@ -1,0 +1,16 @@
+/// Choix de l'hypothèse A ou B : table sans relation, lue par la mesure Hypothèse active. Aucune sélection = vue neutre
+table Hypothese
+	lineageTag: 2a0f2105-a95f-446a-a956-3fdad0cfa3a9
+
+	column Hypothese
+		dataType: string
+		lineageTag: 6842c7b4-ce51-4b29-b966-2629bd25b662
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Hypothese]
+
+	partition Hypothese = calculated
+		mode: import
+		source = DATATABLE ( "Hypothese", STRING, { { "A" }, { "B" } } )
+
+	annotation PBI_Id = f5be04edba7f4dafb3c78e93037fc260
