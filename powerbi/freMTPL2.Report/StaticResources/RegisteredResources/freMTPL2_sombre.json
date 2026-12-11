@@ -1,0 +1,139 @@
+{
+  "name": "freMTPL2 sombre",
+  "dataColors": [
+    "#36C5F0",
+    "#4C7DFF",
+    "#FF4D4D",
+    "#8FB4FF",
+    "#A3ADBD",
+    "#6B7588",
+    "#2F3849",
+    "#222A38"
+  ],
+  "background": "#0B0E13",
+  "foreground": "#EEF2F7",
+  "tableAccent": "#36C5F0",
+  "good": "#36C5F0",
+  "bad": "#FF4D4D",
+  "neutral": "#6B7588",
+  "foregroundNeutralSecondary": "#A3ADBD",
+  "foregroundNeutralTertiary": "#6B7588",
+  "backgroundLight": "#0F131A",
+  "backgroundNeutral": "#0B0E13",
+  "textClasses": {
+    "callout": {
+      "fontSize": 34.5,
+      "fontFace": "Inter SemiBold, Segoe UI, sans-serif",
+      "color": "#EEF2F7"
+    },
+    "title": {
+      "fontSize": 22.5,
+      "fontFace": "Sora SemiBold, Segoe UI, sans-serif",
+      "color": "#EEF2F7"
+    },
+    "header": {
+      "fontSize": 12.0,
+      "fontFace": "Inter Medium, Segoe UI, sans-serif",
+      "color": "#A3ADBD"
+    },
+    "label": {
+      "fontSize": 9.75,
+      "fontFace": "Inter, Segoe UI, sans-serif",
+      "color": "#A3ADBD"
+    },
+    "largeTitle": {
+      "fontSize": 26.4,
+      "fontFace": "Sora SemiBold, Segoe UI, sans-serif",
+      "color": "#EEF2F7"
+    },
+    "smallLabel": {
+      "fontSize": 8.64,
+      "fontFace": "Inter Medium, Segoe UI, sans-serif",
+      "color": "#6B7588"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "show": false
+          }
+        ],
+        "fontFamily": [
+          {
+            "fontFamily": "Inter"
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "dropdown": [
+          {
+            "borderColor": {
+              "solid": {
+                "color": "#0B0E13"
+              }
+            },
+            "borderRadius": 17,
+            "accentBarShow": false
+          }
+        ],
+        "items": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#A3ADBD"
+              }
+            },
+            "fontFamily": "Inter Medium"
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#0B0E13"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#0B0E13"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
