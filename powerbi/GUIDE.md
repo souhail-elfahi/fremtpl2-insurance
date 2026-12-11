@@ -1,7 +1,13 @@
 # Construire le rapport Power BI
 
-Ce dossier contient l'export et les mesures ; le rapport `.pbix` lui-même se construit à la main dans Power BI Desktop
-(Windows), en suivant les étapes ci-dessous. Compter environ une heure la première fois.
+> **Le rapport existe déjà** : ouvrez [`freMTPL2.pbip`](freMTPL2.pbip) dans Power BI Desktop (voir le README à la racine).
+> Il est généré par [`construire_rapport.py`](construire_rapport.py) à partir de [`gabarit.py`](gabarit.py). Le visuel
+> Deneb est installé automatiquement depuis AppSource à l'ouverture (connexion requise) ; il n'est pas embarqué.
+> Les étapes ci-dessous décrivent le modèle de données et restent utiles pour le refaire à la main ; les mesures à jour
+> (plafonnement, scores, hypothèse active) sont dans [`measures.dax`](measures.dax).
+
+Ce dossier contient l'export et les mesures. Compter environ une heure pour refaire le modèle à la main dans Power BI
+Desktop (Windows), en suivant les étapes ci-dessous.
 
 ## 0. Produire les données
 

@@ -1,222 +1,168 @@
-<img src="assets/constat.svg" width="100%" alt="Constat de sinistre, portefeuille freMTPL2. Contrats : 678 013. Années d'exposition : 358 360. Sinistres déclarés : 36 102. Fréquence : 0,1007. Montant : case vide, vide pour 26,8 % des contrats sinistrés. Prime pure : 167 ou 228, selon ce qu'on suppose de ce vide.">
+<img src="assets/header.svg" width="100%" alt="freMTPL2. Que vaut un sinistre dont personne n'a noté le montant ? 678 013 contrats auto. Prime pure : 167 ou 228, deux hypothèses, un écart assumé.">
 
-> 26,8 % des contrats sinistrés n'ont aucun montant enregistré. Selon ce qu'on suppose de ce silence, la prime pure vaut 167 ou 228. Ce dépôt documente cet écart sans le cacher.
+Plus d'un sinistre auto sur quatre n'a aucun montant enregistré. Combien doit coûter l'assurance, alors ? Ce projet répond : **167 ou 228, selon ce qu'on suppose**, et il montre les deux au lieu d'en cacher un.
 
 <p align="center">
-  <img alt="Python" src="https://img.shields.io/badge/Python-1F4E9C?logo=python&logoColor=white">
-  <img alt="DuckDB" src="https://img.shields.io/badge/DuckDB-1F4E9C?logo=duckdb&logoColor=white">
-  <img alt="dbt" src="https://img.shields.io/badge/dbt-1F4E9C">
-  <img alt="SQL" src="https://img.shields.io/badge/SQL-1F4E9C">
-  <img alt="LightGBM" src="https://img.shields.io/badge/LightGBM-1F4E9C">
-  <a href="https://github.com/souhail-elfahi/fremtpl2-insurance/actions/workflows/ci.yml"><img alt="CI GitHub Actions" src="https://github.com/souhail-elfahi/fremtpl2-insurance/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="tests : 14, dont 12 réussis et 2 avertissements documentés" src="https://img.shields.io/badge/tests-14%2C%20dont%2012%20r%C3%A9ussis%20et%202%20avertissements%20document%C3%A9s-1C1C1C">
+  <a href="https://souhail-elfahi.github.io/fremtpl2-insurance/"><img src="https://img.shields.io/badge/Voir_le_site_interactif-0D1117?style=for-the-badge&logo=threedotjs&logoColor=7EE787&labelColor=161B22" alt="Voir le site interactif"></a>
+  <a href="assets/powerbi/freMTPL2-rapport.pdf"><img src="https://img.shields.io/badge/Voir_le_rapport_Power_BI_(PDF)-0D1117?style=for-the-badge&logo=powerbi&logoColor=79C0FF&labelColor=161B22" alt="Voir le rapport Power BI, en PDF"></a>
 </p>
 
-La **prime pure** est le coût attendu des sinistres par année d'exposition : fréquence × coût moyen. Note : montants dans l'unité monétaire de la source (non précisée par OpenML).
+<img src="assets/site-surface-3d.gif" width="100%" alt="La surface 3D du site : la fréquence de sinistres selon l'âge du conducteur et le bonus-malus. Le relief monte avec le bonus-malus.">
 
-## Le devenir des 36 102 sinistres
+<img src="assets/h-30s.svg" width="100%" alt="En 30 secondes">
 
-<img src="assets/devenir.svg" width="100%" alt="Sur 36 102 sinistres déclarés, 9 658 sont sans montant et 26 444 avec montant. Parmi ces derniers, 263 sont au-dessus du p99 et 26 181 sous le seuil.">
+La **prime pure** est le prix de revient d'un contrat sur un an : ce que les sinistres coûtent en moyenne à l'assureur, avant frais et marge. Les montants sont dans l'unité de la source, qui ne la précise pas.
 
-| Sinistres | Nombre |
-|---|---:|
-| Déclarés | **36 102** |
-| ↳ sans montant | 9 658 |
-| ↳ avec montant | 26 444 |
-| &emsp;↳ écrêtés au p99 (plafonnés, pas supprimés) | 263 |
-| &emsp;↳ sous le seuil | 26 181 |
+<table>
+<tr>
+<td width="33%" valign="top">
 
-## Le procès des hypothèses
+**26,8 %** des sinistres n'ont pas de montant<br>
+<sub>9 658 sur 36 102</sub>
 
-Que valent les 9 658 sinistres sans montant ? Les données ne le disent pas.
+Le fichier dit qu'ils ont eu lieu, pas ce qu'ils ont coûté. Si on les compte pour zéro, la prime pure vaut **167**. Si on suppose qu'ils coûtent comme les autres, elle vaut **228**. Rien dans les données ne permet de trancher.
 
-Constat : la part de sinistres chiffrés va de 22,7 % (véhicules neufs) à 93,6 % (BonusMalus > 100) selon le segment ; le manque n'est pas indépendant du segment. Un [logit](reports/missing_logit.md) sur les contrats sinistrés du train rejette un manque complètement au hasard (MCAR), avec une AUC de 0,833 sur le test ; MAR et MNAR restent indiscernables. En le supposant au hasard à l'intérieur de chaque segment (une variable à la fois), la prime pure reste entre 224,7 et 230,3 ; cela ne dit rien du coût des sinistres manquants.
+</td>
+<td width="33%" valign="top">
 
-<details>
-<summary><strong>Hypothèse A : les montants manquants valent 0 → 167</strong></summary>
+**×1,7** pour les 18-25 ans<br>
+<sub>et **×4,4** pour les véhicules neufs</sub>
 
-- Les sinistres sans montant comptent dans la fréquence, mais leur coût est fixé à 0.
-- Calcul : montants observés ÷ années d'exposition de tout le portefeuille.
-- Sur ce périmètre, c'est un plancher : un montant ne peut pas être négatif.
+Les 18-25 ans déclarent 1,7 fois plus de sinistres que la moyenne. Pour les véhicules neufs, les deux hypothèses donnent des prix 4,4 fois différents (173 contre 761), parce que 77 % de leurs sinistres n'ont pas de montant.
 
-**Test logit :** MCAR est rejeté (AUC 0,833 sur le test). Cela n'établit pas que les sinistres manquants coûtent 0 : MAR et MNAR restent indiscernables.
+</td>
+<td width="33%" valign="top">
 
-</details>
+**0,323 contre 0,260**<br>
+<sub>LightGBM contre GLM, score de Gini</sub>
 
-<details>
-<summary><strong>Hypothèse B : ils ressemblent aux montants observés → 228 (non démontrée)</strong></summary>
+LightGBM classe mieux les risques. Je garde pourtant le GLM pour fixer le tarif : on lit le poids de chaque critère, on peut l'expliquer à un client et le corriger variable par variable. LightGBM sert de contrôle.
 
-- Chaque sinistre sans montant est supposé coûter en moyenne autant qu'un sinistre avec montant.
-- Calcul : fréquence × coût moyen observé.
-- Ce n'est pas un plafond : des sinistres manquants plus coûteux donneraient davantage.
+</td>
+</tr>
+</table>
 
-**Test logit :** MCAR est rejeté (AUC 0,833 sur le test), le manque ne peut donc pas être tenu pour complètement au hasard. Cela n'établit pas ce que coûtent les sinistres manquants : MAR et MNAR restent indiscernables.
+<img src="assets/h-rapport.svg" width="100%" alt="Le rapport Power BI">
 
-</details>
+Quatre pages, un thème sombre, les mêmes chiffres que le site. Chaque graphique sur mesure indique si ses montants sont bruts ou plafonnés au p99.
 
-## La chaîne de traitement
+<table>
+<tr>
+<td width="50%" valign="top">
 
-```mermaid
-flowchart TD
-    A[OpenML] --> B[ingest.py]
-    B --> C[(DuckDB)]
-    C -. audit en lecture seule .-> D[checks.py]
-    C --> E[dbt staging]
-    E --> F[mart_policy_claims]
-    F --> H[mart_segments]
-    F --> G[indicateurs.sql]
-    H --> G
+<img src="assets/powerbi/synthese.png" alt="Page Synthèse : prime pure A et B, fréquence par âge du conducteur, écart A vers B par âge du véhicule.">
+
+**Synthèse.** Le 167 et le 228, la fréquence par âge du conducteur, et l'écart entre les deux hypothèses selon l'âge du véhicule. Les tuiles A et B mettent une hypothèse en avant.
+
+</td>
+<td width="50%" valign="top">
+
+<img src="assets/powerbi/segments.png" alt="Page Segments : carte de chaleur et écarts A vers B par segment, filtres zone, région et marque.">
+
+**Segments.** Où le risque se concentre : carte de chaleur âge × bonus-malus, écarts entre hypothèses par segment, filtres par zone, région et marque.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<img src="assets/powerbi/modeles.png" alt="Page GLM ou LightGBM : Gini et rapport prédit sur observé pour les trois modèles.">
+
+**GLM ou LightGBM.** Les trois modèles face à face sur le jeu de test : score de Gini, prime prédite contre prime observée.
+
+</td>
+<td width="50%" valign="top">
+
+<img src="assets/powerbi/qualite.png" alt="Page Qualité des données : sinistres sans montant, expositions plafonnées, lignes orphelines.">
+
+**Qualité des données.** Ce qui manque et ce qui a été corrigé : sinistres sans montant, expositions plafonnées à 1, lignes de sinistres sans contrat.
+
+</td>
+</tr>
+</table>
+
+Les mesures qui portent le rapport, dans [`measures.dax`](powerbi/measures.dax) :
+
+```dax
+Prime pure A = DIVIDE ( [Montant observé], [Exposition] )              -- manquants à 0
+Prime pure B = [Fréquence] * [Coût moyen]                              -- manquants comme les autres
+Fréquence relative = DIVIDE ( [Fréquence], CALCULATE ( [Fréquence], REMOVEFILTERS () ) )
+Coût plafonné = SUM ( faits_contrats[montant_ecrete] ) + [Charge de mutualisation] * [Sinistres chiffrés]
+Hypothèse active = SELECTEDVALUE ( Hypothese[Hypothese], "" )          -- pilote les tuiles A | B
 ```
 
-## Le poids des gros sinistres
+`Coût plafonné` reprend la règle du site : les gros montants sont coupés au p99, puis l'excédent est redistribué à parts égales entre les sinistres chiffrés. Les chiffres du rapport ont été recalculés hors Power BI par [`outils/verifier_pages.py`](powerbi/outils/verifier_pages.py) et comparés à ceux du site.
 
-<img src="assets/capping.svg" alt="Moyenne observée 2 265,51 ; moyenne écrêtée 1 572,58 ; médiane 1 172. L'écrêtement au p99 touche 263 sinistres et retire 30,6 % du montant." width="100%">
+**Ouvrir le rapport sans rien installer :** le [PDF](assets/powerbi/freMTPL2-rapport.pdf) et les captures ci-dessus montrent les quatre pages telles quelles.
+**L'ouvrir dans Power BI Desktop :** le visuel Deneb (les graphiques sur mesure) est installé automatiquement depuis AppSource à l'ouverture (connexion requise). Il n'est pas embarqué dans le dépôt.
 
-Dans les indicateurs dbt, le seuil (16 793,70) est **provisoire** et l'excédent n'est pas redistribué : la fourchette de prime pure utilise les montants bruts. La modélisation calcule son propre seuil sur le train (16 257,92) et ajoute 748,90 au coût de chaque sinistre, ce qui [mutualise l'excédent](reports/sev_glm.md) au prorata des sinistres.
+<img src="assets/h-construit.svg" width="100%" alt="Comment c'est construit">
 
-## L'âge du conducteur
+```mermaid
+flowchart LR
+    A[(OpenML<br/>678 013 contrats)] --> B[ingest.py]
+    B --> C[(DuckDB)]
+    C --> D[dbt<br/>staging + marts<br/>14 tests]
+    D --> E[Modèles Python<br/>GLM · LightGBM]
+    E --> F[export.py<br/>fichiers Parquet]
+    D --> F
+    F --> G[Power BI<br/>modèle en étoile + DAX]
+    D --> H[site/export.py<br/>surface.json]
+    H --> I[Site Three.js<br/>surface 3D]
 
-![Fréquence des sinistres par tranche d'âge du conducteur, avec la moyenne du portefeuille en pointillé et l'exposition sous chaque barre](reports/frequency_by_driver_age.png)
+    classDef donnees fill:#161B22,stroke:#30363D,color:#E6EDF3
+    classDef calcul fill:#0D1117,stroke:#7EE787,color:#E6EDF3
+    classDef rendu fill:#0D1117,stroke:#79C0FF,color:#E6EDF3
+    class A,C donnees
+    class B,D,E,F,H calcul
+    class G,I rendu
+```
 
-La fréquence des 18-25 ans (0,175) dépasse nettement celle des autres tranches (de 0,095 à 0,099) : ce constat descriptif n'isole pas l'effet de l'âge.
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python-0D1117?style=for-the-badge&logo=python&logoColor=79C0FF&labelColor=161B22">
+  <img alt="DuckDB" src="https://img.shields.io/badge/DuckDB-0D1117?style=for-the-badge&logo=duckdb&logoColor=79C0FF&labelColor=161B22">
+  <img alt="dbt" src="https://img.shields.io/badge/dbt-0D1117?style=for-the-badge&logo=dbt&logoColor=79C0FF&labelColor=161B22">
+  <img alt="GLM avec statsmodels" src="https://img.shields.io/badge/GLM_%C2%B7_statsmodels-0D1117?style=for-the-badge&labelColor=161B22">
+  <img alt="LightGBM" src="https://img.shields.io/badge/LightGBM-0D1117?style=for-the-badge&labelColor=161B22">
+  <img alt="Power BI et DAX" src="https://img.shields.io/badge/Power_BI_%C2%B7_DAX-0D1117?style=for-the-badge&logo=powerbi&logoColor=79C0FF&labelColor=161B22">
+  <img alt="Three.js" src="https://img.shields.io/badge/Three.js-0D1117?style=for-the-badge&logo=threedotjs&logoColor=79C0FF&labelColor=161B22">
+  <a href="https://github.com/souhail-elfahi/fremtpl2-insurance/actions/workflows/ci.yml"><img alt="CI GitHub Actions" src="https://img.shields.io/badge/CI-GitHub_Actions-0D1117?style=for-the-badge&logo=githubactions&logoColor=7EE787&labelColor=161B22"></a>
+</p>
 
-## Le modèle de prime
+Chaque étape lit la précédente, rien n'est saisi à la main. Les chiffres du site et du rapport viennent des mêmes Parquet, et les 14 tests dbt signalent toute dérive des données.
 
-Prime modélisée = fréquence (GLM Poisson) × (coût (GLM Gamma) + charge de mutualisation). Les valeurs ci-dessous sont des montants **par année d'exposition, sur le test**, sous l'hypothèse « manquants au hasard ». Le 228 du haut de page porte, lui, sur le portefeuille entier.
+<img src="assets/h-plus.svg" width="100%" alt="Pour aller plus loin">
 
-`Area` découpe `Density` en 6 classes : sur le train, sa corrélation avec log(Density) est de 0,971 (classes codées dans l'ordre), et le VIF de log(Density) passe de 19,95 avec `Area` à 1,43 sans elle. `Area` est donc retirée des GLM de fréquence et de coût ; le logit des montants manquants la conserve.
+**Lire.** La [note tarifaire](reports/note_tarifaire.md) tient en une page : le tarif proposé et ses limites. L'[analyse détaillée](docs/analyse_detaillee.md) reprend le procès des hypothèses, l'écrêtement des gros sinistres, les limites et le registre des décisions. Les rapports de modélisation sont dans [`reports/`](reports) : [fréquence](reports/freq_glm.md), [coût](reports/sev_glm.md), [prime pure](reports/pure_premium.md), [évaluation](reports/evaluate.md), [LightGBM](reports/lgbm.md).
 
-- **Niveau moyen surestimé de 14 % :** 234,80 prédits contre 205,20 observés. Le niveau observé sur le train (234,00) est proche du prédit : l'écart avec le test pourrait venir en partie de l'échantillon. C'est une piste, pas une démonstration.
-- **18-25 ans probablement sous-estimés :** 434,67 prédits contre 474,91 observés, avec seulement 29 sinistres de cette tranche au-dessus du seuil (dans le train).
-- **Modèle de coût fragile :** 40,6 % des montants du train prennent l'une de 4 valeurs ; les intervalles du Gamma sont seulement indicatifs.
+**Ouvrir le rapport Power BI.** Il faut Power BI Desktop (Windows) avec les aperçus « Power BI Project (.pbip) » et « PBIR » activés. Ouvrez [`powerbi/freMTPL2.pbip`](powerbi/freMTPL2.pbip). Si les tables restent vides, pointez le paramètre `DossierDonnees` vers votre dossier `powerbi\data\` (Accueil > Transformer les données > Modifier les paramètres), puis cliquez sur Actualiser. Le détail du modèle est dans le [guide](powerbi/GUIDE.md).
 
-<img src="reports/lorenz.png" width="600" alt="Courbes de Lorenz sur le test : part cumulée des montants selon la part cumulée de l'exposition, contrats rangés par prime modélisée croissante. Les trois courbes restent sous la diagonale, à moins de 0,001 près ; Gini de 0,260 sur les montants observés.">
+**Relancer le site.** Son code est dans [`site/`](site) et un workflow GitHub Pages ([`pages.yml`](.github/workflows/pages.yml)) le publie à chaque fusion sur `main`. Il n'a rien à compiler :
 
-*Lecture : la diagonale correspond à une prime unique ; plus la courbe s'en écarte vers le bas, mieux le modèle classe les risques (les trois courbes restent sous la diagonale, à moins de 0,001 près).*<br>
-*Gini sur les montants observés (manquants à 0), sur le test du découpage de référence : 0,260, IC 95 % de 0,177 à 0,334 ; médiane sur 20 autres découpages : 0,296.*
+```powershell
+.venv\Scripts\python.exe -m http.server 8000 --directory site
+```
 
-Rapports : [fréquence](reports/freq_glm.md), [coût et mutualisation](reports/sev_glm.md), [prime pure](reports/pure_premium.md), [évaluation](reports/evaluate.md), [GLM ou LightGBM](reports/lgbm.md).
+Ouvrez ensuite <http://localhost:8000>. Pour régénérer ses données : `.venv\Scripts\python.exe site\export.py`.
 
-## GLM ou LightGBM ?
-
-Deux LightGBM sur le même train / test : (a) Tweedie sur la prime par année d'exposition, (b) Poisson sur la fréquence, multipliée par le même coût Gamma que le GLM. Même hypothèse « au hasard » pour les montants manquants, réglage léger sur une validation prise dans le train.
-
-<img src="reports/lorenz_glm_lgbm.png" width="600" alt="Courbes de Lorenz sur le test pour le GLM (Gini 0,260), LightGBM Tweedie (0,309) et LightGBM Poisson x Gamma (0,323). Les deux courbes LightGBM passent sous celle du GLM sur la plus grande partie de l'exposition.">
-
-| Sur le test | GLM | LightGBM (a) | LightGBM (b) |
-|---|---:|---:|---:|
-| Gini, montants observés (IC 95 %) | 0,260 (0,177 à 0,334) | 0,309 (0,223 à 0,387) | 0,323 (0,246 à 0,393) |
-| Déviance Tweedie (p = 1,5) | 90,19 | 87,87 | 87,49 |
-| Prédit / observé | 1,144 | 1,093 | 1,140 |
-
-- **Verdict :** la variante (b) classe mieux que le GLM au-delà du bruit (écart de Gini 0,063, IC 0,012 à 0,118), et sur 5 autres découpages sur 5. Elle ne corrige pas le niveau.
-- **Le GLM reste le tarif :** ses relativités se lisent et s'ajustent variable par variable. LightGBM sert de contrôle : il montre que les tranches 18-25 et BonusMalus 76-100 du GLM sont trop grossières.
-
-Détail : [rapport LightGBM](reports/lgbm.md). Synthèse pour décider : [note tarifaire](reports/note_tarifaire.md).
-
-## Limites
-
-- **Niveau :** sur 20 autres découpages, le rapport prédit / observé (au hasard) va de 0,723 à 1,347, médiane 1,048 ; celui de référence (1,144) est égalé ou dépassé 5 fois. Un léger biais positif n'est pas exclu (surestimation dans 14 découpages sur 20). Sur le découpage de référence, à modèle fixé, la prime prédite au hasard (234,80) sort de l'intervalle à 95 % de la prime observée (180,83 à 233,14), mais pas celle à 0 : les tests ne tranchent pas.
-- **Classement :** le Gini sur les montants observés dépend fortement du découpage : de 0,180 à 0,430 sur 20 découpages, médiane 0,296.
-- **Calibration :** l'écart de fréquence par décile (0,045) ne se distingue pas du hasard au seuil de 5,0 % (11,7 % des tirages de référence l'atteignent), ce qui ne prouve pas une bonne calibration.
-
-## Reproduire
-
-Dans PowerShell, depuis la racine du projet. Le chargement des données demande un accès à internet.
+**Tout reproduire.** Dans PowerShell, depuis la racine. Le chargement demande internet.
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe ingest.py
-.venv\Scripts\python.exe checks.py
 .venv\Scripts\dbt.exe run
 .venv\Scripts\dbt.exe test
-.venv\Scripts\dbt.exe show --select indicateurs --limit 50 --output json
-.venv\Scripts\python.exe reports\plot_frequency.py
-.venv\Scripts\python.exe modeling\freq_glm.py
-.venv\Scripts\python.exe modeling\sev_glm.py
-.venv\Scripts\python.exe modeling\pure_premium.py
-.venv\Scripts\python.exe modeling\missing_logit.py
-.venv\Scripts\python.exe modeling\evaluate.py
-.venv\Scripts\python.exe modeling\lgbm.py
 .venv\Scripts\python.exe powerbi\export.py
+.venv\Scripts\python.exe powerbi\export_scores.py
 ```
 
-Les chiffres de cette page viennent de [`checks.py`](checks.py), des tests dbt, de [`analyses/indicateurs.sql`](analyses/indicateurs.sql) et, pour la modélisation, des rapports du dossier [`reports/`](reports).
+Les modèles ont chacun leur script dans [`modeling/`](modeling) ; la liste complète des commandes est dans l'[analyse détaillée](docs/analyse_detaillee.md#reproduire).
 
-## Feuille de route
-
-- [x] Ingestion
-- [x] Audit qualité
-- [x] Transformations dbt
-- [x] 14 tests de qualité des données
-- [x] Test de l'hypothèse de manque (logit)
-- [x] Mutualisation de l'excédent d'écrêtement
-- [x] GLM Poisson (fréquence)
-- [ ] GLM Gamma (coût) : ajusté, intervalles seulement indicatifs à cause des montants forfaitaires
-- [x] LightGBM face au GLM (Tweedie et Poisson)
-- [x] Intégration continue (GitHub Actions : ingestion, dbt run, dbt test)
-- [x] Note tarifaire d'une page
-- [ ] Power BI : export et mesures prêts ([guide](powerbi/GUIDE.md)), rapport à construire
-
-## Registre de décisions
-
-<details>
-<summary><strong>Sinistres orphelins</strong></summary>
-
-- **Constat :** 6 polices absentes des contrats, soit 195 sinistres et 1,3 % des montants.
-- **Décision :** conservés dans le staging, absents du mart.
-- **Impact :** exclus de la fréquence et de la prime pure, mais inclus dans le calcul du seuil p99.
-- **Fichiers :** [mart](models/marts/mart_policy_claims.sql) et [test `relationships`](models/staging/_staging.yml)
-
-</details>
-
-<details>
-<summary><strong>Expositions supérieures à 1</strong></summary>
-
-- **Constat :** 1 224 contrats.
-- **Décision :** contrats conservés ; valeur brute (`exposure`), valeur plafonnée à 1 (`exposure_capped`) et signalement (`exposure_flag`).
-- **Impact :** la fréquence et la prime pure utilisent la valeur plafonnée.
-- **Fichier :** [`stg_policies.sql`](models/staging/stg_policies.sql)
-
-</details>
-
-<details>
-<summary><strong>Montants NULL ou 0</strong></summary>
-
-- **Constat :** 9 116 contrats sinistrés sur 34 060 n'ont aucun montant. Avec un sinistre sans montant sur un autre contrat, cela fait 9 658 sinistres sur 36 102.
-- **Décision :** montant `NULL` (inconnu) pour ces 9 116 contrats, 0 pour les contrats sans sinistre.
-- **Impact :** un coût inconnu n'est pas confondu avec un coût nul.
-- **Fichiers :** [mart](models/marts/mart_policy_claims.sql) et [test](tests/assert_total_amount_null_ssi_sinistre_sans_montant.sql)
-
-</details>
-
-<details>
-<summary><strong>Seuil p99 provisoire</strong></summary>
-
-- **Constat :** quelques gros sinistres pèsent lourd dans la moyenne.
-- **Décision :** écrêtement sinistre par sinistre au p99 (16 793,70), calculé sur les 26 639 lignes de sinistres, orphelines comprises.
-- **Impact :** dans les indicateurs dbt, seuil recalculé à chaque `dbt run`, à justifier, et excédent non redistribué. La modélisation mutualise l'excédent du train.
-- **Fichiers :** [mart](models/marts/mart_policy_claims.sql) et [modèle de coût](modeling/sev_glm.py)
-
-</details>
-
-<details>
-<summary><strong>Avertissements dbt</strong></summary>
-
-- **Constat :** 12 tests réussissent et 2 émettent un avertissement : 195 sinistres sans contrat (6 polices), et 1 contrat dont `ClaimNb` diffère du nombre de montants.
-- **Décision :** les documenter sans bloquer la chaîne.
-- **Impact :** un nombre différent de celui indiqué ici doit être examiné.
-- **Fichiers :** [test `relationships`](models/staging/_staging.yml) et [test `ClaimNb`](tests/assert_claimnb_matches_amount_lines.sql)
-
-</details>
-
-<details>
-<summary><strong>Unité monétaire</strong></summary>
-
-- **Constat :** les descriptions OpenML ne précisent pas la monnaie.
-- **Décision :** aucun symbole ; montants dans l'unité monétaire de la source.
-- **Impact :** les montants ne doivent pas être convertis ni comparés à une autre monnaie sans vérification.
-- **Fichier :** [`indicateurs.sql`](analyses/indicateurs.sql)
-
-</details>
+| Dossier | Contenu |
+|---|---|
+| [`models/`](models) · [`tests/`](tests) | transformations dbt (staging, marts) et leurs tests |
+| [`analyses/`](analyses) · [`checks.py`](checks.py) | indicateurs SQL et audit qualité en lecture seule |
+| [`modeling/`](modeling) · [`reports/`](reports) | GLM, LightGBM, évaluation et leurs rapports |
+| [`powerbi/`](powerbi) | export Parquet, modèle sémantique, rapport `.pbip`, générateur des pages |
+| [`docs/`](docs) | analyse détaillée et registre de décisions |
